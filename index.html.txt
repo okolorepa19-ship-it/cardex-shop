@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CARDEX — Цифровые товары (Demo Mini App)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0b0f10;
+      --bg-surface: #12181b;
+      --bg-surface-hover: #192226;
+      --accent-emerald: #10b981;
+      --accent-blue: #3b82f6;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #050708;
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-main);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    .hero-glow {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.24), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(59, 130, 246, 0.20), transparent 50%),
+        linear-gradient(145deg, #0d1416 0%, #0b0f10 100%);
+    }
+
+    .promo-glow {
+      background:
+        linear-gradient(90deg, rgba(16, 185, 129, 0.18) 0%, rgba(59, 130, 246, 0.14) 100%),
+        #12181b;
+    }
+
+    .glass-nav {
+      background: rgba(11, 15, 16, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .pressable {
+      transition: transform 0.12s ease, opacity 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .pressable:active {
+      transform: scale(0.97);
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast */
+    .toast {
+      transform: translate(-50%, -90px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .sheet-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-backdrop.active .sheet-panel {
+      transform: translateY(0);
+    }
+
+    /* Hide scrollbar nicely */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Основной контейнер приложения -->
+  <div class="app-shell">
+
+    <!-- Toast-уведомление -->
+    <div id="toast" class="toast fixed top-4 left-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-[#12181b] border border-[#10b981]/40 text-xs font-semibold text-white shadow-2xl flex items-center gap-2 whitespace-nowrap max-w-[92vw]">
+      <span class="w-2 h-2 rounded-full bg-[#10b981] shrink-0"></span>
+      <span id="toastText" class="truncate">Скопировано</span>
+    </div>
+
+    <!-- Верхняя шапка -->
+    <header class="sticky top-0 z-30 glass-nav border-b border-white/5 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10b981] to-[#3b82f6] p-[1.5px] shadow-lg shadow-[#10b981]/20">
+          <div class="w-full h-full rounded-[10px] bg-[#0b0f10] flex items-center justify-center font-black text-sm tracking-tight text-white">
+            C<span class="text-[#10b981]">X</span>
+          </div>
+        </div>
+        <div>
+          <div class="font-extrabold text-[15px] tracking-wide leading-tight flex items-center gap-1.5">
+            CARDEX
+            <span class="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-medium leading-tight">Цифровые товары • 24/7</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="openMediaDrawer()" class="pressable px-2.5 py-1.5 rounded-xl bg-[#12181b] border border-[#10b981]/30 text-[11px] font-semibold text-[#10b981]">
+          Арты
+        </button>
+        <button onclick="openSupport()" class="pressable px-3 py-1.5 rounded-xl bg-[#12181b] border border-white/10 hover:border-[#10b981]/40 text-[11px] font-semibold text-slate-200 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#10b981]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+          </svg>
+          Поддержка
+        </button>
+      </div>
+    </header>
+
+    <!-- Контейнер вкладок -->
+    <main class="px-4 pt-4">
+
+      <!-- ==================== ВКЛАДКА: ГЛАВНАЯ ==================== -->
+      <section id="tab-home" class="tab-view active space-y-4">
+
+        <!-- Главный Hero-баннер -->
+        <div id="heroBanner" class="hero-glow relative overflow-hidden rounded-3xl border border-white/10 p-5 min-h-[192px] flex flex-col justify-between">
+          <img id="heroImg" alt="CARDEX Banner" class="absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f10]/90 via-[#0b0f10]/45 to-transparent pointer-events-none"></div>
+          <div class="relative z-10">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10b981]/20 border border-[#10b981]/40 text-[#34d399] text-[10px] font-bold uppercase tracking-wider mb-3">
+              ⚡ Онлайн-витрина
+            </span>
+            <h1 class="text-xl font-black tracking-tight leading-snug text-white drop-shadow">
+              CARDEX — Магазин<br />цифровых товаров
+            </h1>
+            <p class="text-[12px] text-slate-200 mt-1.5 max-w-[88%]">
+              Ручная выдача за 5–15 минут • Гарантия • Поддержка
+            </p>
+          </div>
+
+          <div class="relative z-10 flex items-center gap-2 mt-4">
+            <button onclick="switchTab('catalog')" class="pressable px-4 py-2 rounded-xl bg-[#10b981] text-[#05110c] font-bold text-xs shadow-lg shadow-[#10b981]/25">
+              Открыть каталог
+            </button>
+            <span class="text-[11px] text-slate-200 font-medium px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-sm">∞ Всегда в наличии</span>
+          </div>
+        </div>
+
+        <!-- Промо-полоса -->
+        <div class="promo-glow relative overflow-hidden rounded-2xl border border-[#10b981]/30 px-3.5 py-3 min-h-[78px] flex items-center justify-between gap-3">
+          <img id="promoImg" alt="Promo" class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none" />
+          <div class="absolute inset-0 bg-[#0b0f10]/55 pointer-events-none"></div>
+          <div class="relative z-10 flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#10b981]/20 border border-[#10b981]/40 flex items-center justify-center shrink-0 text-base">
+              🔥
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">Скидка 5% на первый заказ</div>
+              <div class="text-[11px] text-slate-200">Промокод: <span class="text-[#34d399] font-bold tracking-wider">START</span></div>
+            </div>
+          </div>
+          <button id="promoBtn" onclick="applyPromoFromBanner()" class="pressable relative z-10 shrink-0 px-3 py-1.5 rounded-xl bg-[#10b981] text-[#05110c] text-[11px] font-extrabold">
+            Применить
+          </button>
+        </div>
+
+        <!-- Заголовок сетки категорий -->
+        <div class="flex items-center justify-between pt-1">
+          <h2 class="text-sm font-extrabold tracking-wide text-white">Категории</h2>
+          <button onclick="switchTab('catalog')" class="pressable text-[11px] font-semibold text-[#10b981]">Все позиции →</button>
+        </div>
+
+        <!-- Сетка категорий (генерируется через JS из STORE_CONFIG) -->
+        <div id="categoryGrid" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА: КАТАЛОГ ==================== -->
+      <section id="tab-catalog" class="tab-view space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-white">Каталог товаров</h2>
+            <span id="catalogCount" class="text-[11px] text-slate-400 font-medium"></span>
+          </div>
+
+          <!-- Поиск -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+            </svg>
+            <input
+              id="catalogSearch"
+              type="text"
+              placeholder="Поиск: 60 UC, Roblox, App Store..."
+              oninput="renderCatalogList()"
+              class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#12181b] border border-white/10 focus:border-[#10b981]/60 focus:outline-none text-xs text-white placeholder-slate-500"
+            />
+          </div>
+
+          <!-- Фильтры категорий -->
+          <div id="catalogFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Список товаров -->
+        <div id="catalogList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== ВКЛАДКА: ПРОФИЛЬ ==================== -->
+      <section id="tab-profile" class="tab-view space-y-4">
+        <!-- Карточка пользователя -->
+        <div class="rounded-3xl bg-[#12181b] border border-white/10 p-4 flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#10b981] to-[#3b82f6] p-[2px] shrink-0">
+            <div class="w-full h-full rounded-[14px] bg-[#0b0f10] flex items-center justify-center font-black text-lg text-white">
+              БР
+            </div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-base font-black text-white leading-tight">Руслан</div>
+            <div class="text-xs text-slate-400 font-medium">@cardex_demo • ID: 849201</div>
+            <div id="profilePromoBadge" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-slate-300">
+              Промокод не применён
+            </div>
+          </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-[#12181b] border border-white/10 p-3.5">
+            <div class="text-[11px] text-slate-400 font-medium">Заказов в демо</div>
+            <div id="profileOrdersCount" class="text-2xl font-black text-white mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-[#12181b] border border-white/10 p-3.5">
+            <div class="text-[11px] text-slate-400 font-medium">Выдача заказов</div>
+            <div class="text-sm font-extrabold text-[#34d399] mt-2">5–15 минут ⚡</div>
+          </div>
+        </div>
+
+        <!-- История заказов -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">История заказов</h3>
+            <span class="text-[10px] text-slate-400">Локальное демо</span>
+          </div>
+          <div id="profileOrdersList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Нижняя панель навигации -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 glass-nav border-t border-white/10 px-3 py-2 flex items-center justify-around">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-btn pressable flex-1 py-1.5 rounded-xl flex flex-col items-center gap-1 text-[#10b981]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Главная</span>
+      </button>
+
+      <button data-tab="catalog" onclick="switchTab('catalog')" class="nav-btn pressable flex-1 py-1.5 rounded-xl flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h6v6H4V6zm10 0h6v6h-6V6zM4 16h6v4H4v-4zm10 0h6v4h-6v-4z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Каталог</span>
+      </button>
+
+      <button data-tab="profile" onclick="switchTab('profile')" class="nav-btn pressable flex-1 py-1.5 rounded-xl flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 20a8 8 0 1116 0"/>
+        </svg>
+        <span class="text-[10px] font-bold">Профиль</span>
+      </button>
+    </nav>
+
+    <!-- ==================== ШТОРКА: ВЫБОР НОМИНАЛА И ОФОРМЛЕНИЕ ==================== -->
+    <div id="categorySheet" class="sheet-backdrop fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClick(event, 'categorySheet')">
+      <div class="sheet-panel w-full max-w-[480px] bg-[#12181b] rounded-t-3xl border-t border-white/10 max-h-[90vh] flex flex-col">
+        <div class="flex justify-center pt-3 pb-1 shrink-0">
+          <div class="w-10 h-1 rounded-full bg-white/20"></div>
+        </div>
+        <div class="px-5 py-3 flex items-center justify-between border-b border-white/5 shrink-0">
+          <div>
+            <h3 id="sheetCatTitle" class="text-base font-black text-white">PUBG MOBILE (UC)</h3>
+            <p id="sheetCatSubtitle" class="text-[11px] text-slate-400">Пополнение по ID • 5–15 мин</p>
+          </div>
+          <button onclick="closeSheet('categorySheet')" class="pressable w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <!-- Тело формы заказа -->
+        <div id="checkoutFormView" class="p-4 overflow-y-auto space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-white">1. Выберите номинал</span>
+              <span id="sheetPromoNote" class="text-[10px] font-bold text-[#34d399] hidden">Скидка 5% START активна</span>
+            </div>
+            <div id="sheetPacksGrid" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Поле ввода ID / региона -->
+          <div>
+            <label id="sheetInputLabel" class="block text-xs font-extrabold text-white mb-1.5">Игровой ID *</label>
+            <input
+              id="sheetCustomerInput"
+              type="text"
+              placeholder="Например: 5123456789"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0f10] border border-white/15 focus:border-[#10b981] focus:outline-none text-sm text-white placeholder-slate-500"
+            />
+            <p id="sheetInputHint" class="text-[10px] text-slate-400 mt-1">Введите числовой ID персонажа (от 6 до 14 цифр)</p>
+            <p id="sheetInputError" class="text-[11px] font-semibold text-rose-400 mt-1 hidden"></p>
+          </div>
+
+          <!-- Превью ручной оплаты -->
+          <div class="rounded-2xl bg-[#0b0f10] border border-[#10b981]/25 p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-[#34d399]">💳 Реквизиты для перевода</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-md bg-white/5 text-slate-300 font-semibold">Вручную</span>
+            </div>
+            <div class="text-xs text-slate-200 space-y-1">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Банк:</span>
+                <span class="font-bold text-white">Т-Банк</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Получатель:</span>
+                <span class="font-bold text-white">Беляев Руслан</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-slate-400">Карта / СБП:</span>
+                <button type="button" onclick="copyText('2200 7009 0000 0000 (демо)', 'Реквизиты скопированы')" class="pressable px-2 py-0.5 rounded-lg bg-[#10b981]/15 border border-[#10b981]/30 text-[11px] font-mono font-bold text-[#34d399]">
+                  Копировать демо
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Итого и кнопка -->
+          <div class="pt-1 space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs text-slate-400 font-medium">Итого к оплате:</span>
+              <span id="sheetTotalPrice" class="text-lg font-black text-white">0 ₽</span>
+            </div>
+            <button onclick="submitOrder()" class="pressable w-full py-3 rounded-2xl bg-[#10b981] text-[#05110c] font-black text-sm shadow-lg shadow-[#10b981]/25">
+              Оформить заказ
+            </button>
+          </div>
+        </div>
+
+        <!-- Экран успеха после оформления -->
+        <div id="checkoutSuccessView" class="hidden p-5 overflow-y-auto space-y-4 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-[#10b981]/20 border border-[#10b981]/40 flex items-center justify-center text-2xl">
+            ✅
+          </div>
+          <div>
+            <h4 class="text-lg font-black text-white">Заказ создан!</h4>
+            <p class="text-xs text-slate-300 mt-1">Переведите сумму по реквизитам Т-Банк (Беляев Руслан) и отправьте чек в поддержку.</p>
+          </div>
+          <div id="successOrderSummary" class="text-left rounded-2xl bg-[#0b0f10] border border-white/10 p-3.5 text-xs space-y-1.5 text-slate-200"></div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="copyLastOrderDetails()" class="pressable py-2.5 rounded-xl bg-white/10 text-white font-bold text-xs">
+              Копировать заказ
+            </button>
+            <button onclick="closeSheet('categorySheet')" class="pressable py-2.5 rounded-xl bg-[#10b981] text-[#05110c] font-extrabold text-xs">
+              Готово
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ШТОРКА: ЛОКАЛЬНАЯ ЗАГРУЗКА АРТОВ ==================== -->
+    <div id="mediaSheet" class="sheet-backdrop fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClick(event, 'mediaSheet')">
+      <div class="sheet-panel w-full max-w-[480px] bg-[#12181b] rounded-t-3xl border-t border-white/10 max-h-[85vh] flex flex-col">
+        <div class="flex justify-center pt-3 pb-1">
+          <div class="w-10 h-1 rounded-full bg-white/20"></div>
+        </div>
+        <div class="px-5 py-3 flex items-center justify-between border-b border-white/5">
+          <div>
+            <h3 class="text-base font-black text-white">Предпросмотр ваших артов</h3>
+            <p class="text-[11px] text-slate-400">Загрузите файлы с телефона для мгновенной проверки</p>
+          </div>
+          <button onclick="closeSheet('mediaSheet')" class="pressable w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <div id="mediaSlotsContainer" class="p-4 overflow-y-auto space-y-2.5"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== СКРИПТ И КОНФИГУРАЦИЯ МАГАЗИНА ==================== -->
+  <script>
+    function svgToDataUri(svg) {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.trim());
+    }
+
+    const ARTWORK_MOCKUPS = {
+      hero: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b1214"/>
+              <stop offset="55%" stop-color="#0d221f"/>
+              <stop offset="100%" stop-color="#0d1b2e"/>
+            </linearGradient>
+            <radialGradient id="glowG" cx="80%" cy="45%" r="45%">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="600" fill="url(#bg)"/>
+          <rect width="1200" height="600" fill="url(#glowG)"/>
+          <rect x="780" y="130" width="250" height="330" rx="28" transform="rotate(-8 905 295)" fill="#13262c" stroke="#10b981" stroke-width="4"/>
+          <rect x="820" y="170" width="170" height="110" rx="14" transform="rotate(-8 905 295)" fill="#10b981" fill-opacity="0.2"/>
+          <text x="850" y="340" fill="#e2e8f0" font-family="Inter,sans-serif" font-size="34" font-weight="800" transform="rotate(-8 905 295)">CARDEX</text>
+          <circle cx="250" cy="120" r="46" fill="#10b981" fill-opacity="0.16" stroke="#34d399" stroke-width="3"/>
+          <circle cx="1090" cy="110" r="34" fill="#3b82f6" fill-opacity="0.22" stroke="#60a5fa" stroke-width="3"/>
+          <rect x="140" y="430" width="140" height="90" rx="16" fill="#142926" stroke="#10b981" stroke-opacity="0.6" stroke-width="2"/>
+          <text x="172" y="488" fill="#34d399" font-family="Inter,sans-serif" font-size="34" font-weight="900">UC</text>
+        </svg>
+      `),
+      promo: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="280" viewBox="0 0 1080 280">
+          <defs>
+            <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0b1614"/>
+              <stop offset="55%" stop-color="#102b24"/>
+              <stop offset="100%" stop-color="#0c1c2e"/>
+            </linearGradient>
+          </defs>
+          <rect width="1080" height="280" fill="url(#pbg)"/>
+          <rect x="650" y="48" width="210" height="140" rx="22" transform="rotate(8 755 118)" fill="#163830" stroke="#10b981" stroke-width="4"/>
+          <circle cx="935" cy="92" r="36" fill="#fbbf24" fill-opacity="0.25" stroke="#fbbf24" stroke-width="3"/>
+          <circle cx="600" cy="215" r="24" fill="#34d399" fill-opacity="0.25"/>
+        </svg>
+      `),
+      pubg: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+          <defs>
+            <linearGradient id="pubgBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b1213"/>
+              <stop offset="60%" stop-color="#0f2c24"/>
+              <stop offset="100%" stop-color="#13293d"/>
+            </linearGradient>
+          </defs>
+          <rect width="900" height="520" fill="url(#pubgBg)"/>
+          <circle cx="690" cy="250" r="175" fill="#10b981" fill-opacity="0.18"/>
+          <rect x="570" y="130" width="160" height="115" rx="18" fill="#14292d" stroke="#10b981" stroke-width="4"/>
+          <text x="615" y="203" fill="#34d399" font-family="Inter,sans-serif" font-size="48" font-weight="900">UC</text>
+          <ellipse cx="755" cy="340" rx="68" ry="22" fill="#eab308" stroke="#fef08a" stroke-width="3"/>
+          <ellipse cx="755" cy="312" rx="68" ry="22" fill="#eab308" stroke="#fef08a" stroke-width="3"/>
+          <ellipse cx="755" cy="284" rx="68" ry="22" fill="#10b981" stroke="#a7f3d0" stroke-width="3"/>
+          <text x="723" y="294" fill="#06120e" font-family="Inter,sans-serif" font-size="26" font-weight="900">UC</text>
+        </svg>
+      `),
+      roblox: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="520" viewBox="0 0 600 520">
+          <defs>
+            <linearGradient id="rbxBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0d1522"/>
+              <stop offset="100%" stop-color="#172f54"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="520" fill="url(#rbxBg)"/>
+          <circle cx="430" cy="180" r="145" fill="#3b82f6" fill-opacity="0.24"/>
+          <rect x="330" y="95" width="185" height="235" rx="26" transform="rotate(10 422 212)" fill="#1d3557" stroke="#93c5fd" stroke-width="4"/>
+          <rect x="394" y="185" width="56" height="56" rx="10" transform="rotate(10 422 212)" fill="#e2e8f0"/>
+          <rect x="411" y="202" width="22" height="22" rx="4" transform="rotate(10 422 212)" fill="#1d3557"/>
+        </svg>
+      `),
+      appstore: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="520" viewBox="0 0 600 520">
+          <defs>
+            <linearGradient id="asBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#253b6e"/>
+            </linearGradient>
+            <linearGradient id="asCard" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#818cf8"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="520" fill="url(#asBg)"/>
+          <rect x="240" y="100" width="280" height="190" rx="26" transform="rotate(-10 380 195)" fill="url(#asCard)" opacity="0.92"/>
+          <path d="M350 245l35-84 35 84M362 218h46" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="rotate(-10 380 195)"/>
+        </svg>
+      `),
+      googleplay: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="520" viewBox="0 0 600 520">
+          <defs>
+            <linearGradient id="gpBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0d1b18"/>
+              <stop offset="100%" stop-color="#14362c"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="520" fill="url(#gpBg)"/>
+          <rect x="260" y="85" width="220" height="295" rx="28" transform="rotate(12 370 232)" fill="#e2f5ee" stroke="#34d399" stroke-width="4"/>
+          <path d="M325 160l110 72-110 72V160z" fill="#10b981" transform="rotate(12 370 232)"/>
+        </svg>
+      `),
+      playstation: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="520" viewBox="0 0 600 520">
+          <defs>
+            <linearGradient id="psBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b1326"/>
+              <stop offset="100%" stop-color="#1d3573"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="520" fill="url(#psBg)"/>
+          <rect x="265" y="80" width="215" height="305" rx="28" transform="rotate(-8 372 232)" fill="#2563eb" stroke="#93c5fd" stroke-width="4"/>
+          <text x="325" y="255" fill="#ffffff" font-family="Inter,sans-serif" font-size="96" font-weight="900" transform="rotate(-8 372 232)">PS</text>
+        </svg>
+      `)
+    };
+
+    const STORE_CONFIG = {
+      brandName: 'CARDEX',
+      supportUsername: 'cardex_support25',
+      promoCode: 'START',
+      promoDiscount: 0.05, // 5%
+      filePaths: {
+        hero: 'assets/hero-cardex.jpg',
+        promo: 'assets/promo-first-order.jpg',
+        pubg: 'assets/cat-pubg.jpg',
+        roblox: 'assets/cat-roblox.jpg',
+        appstore: 'assets/cat-appstore.jpg',
+        googleplay: 'assets/cat-googleplay.jpg',
+        playstation: 'assets/cat-ps.jpg'
+      },
+      banners: {
+        hero: ARTWORK_MOCKUPS.hero,
+        promo: ARTWORK_MOCKUPS.promo
+      },
+      categories: [
+        {
+          id: 'pubg',
+          name: 'PUBG MOBILE (UC)',
+          shortName: 'PUBG',
+          subtitle: 'Пополнение по ID • 5–15 мин',
+          badge: 'ХИТ',
+          featured: true,
+          image: ARTWORK_MOCKUPS.pubg,
+          gradient: 'linear-gradient(135deg, #0d261f 0%, #0b0f10 65%, #122638 100%)',
+          accent: '#10b981',
+          inputLabel: 'Игровой ID *',
+          inputPlaceholder: 'Например: 5123456789',
+          inputHint: 'Введите числовой ID персонажа (от 6 до 14 цифр)',
+          inputRequired: true,
+          inputNumeric: true,
+          iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+            <rect x="8" y="18" width="48" height="32" rx="8" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="2.5"/>
+            <path d="M22 34h20M32 24v20" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="14" r="4" fill="#10b981"/>
+          </svg>`,
+          packs: [
+            { id: 'pubg-60', name: '60 UC', price: 102, priceLabel: '102 ₽' },
+            { id: 'pubg-325', name: '325 UC', price: 490, priceLabel: '490 ₽' },
+            { id: 'pubg-660', name: '660 UC', price: 890, priceLabel: '890 ₽' },
+            { id: 'pubg-1800', name: '1800 UC', price: 2300, priceLabel: '2 300 ₽' },
+            { id: 'pubg-3850', name: '3850 UC', price: 4430, priceLabel: '4 430 ₽' },
+            { id: 'pubg-8100', name: '8100 UC', price: 7990, priceLabel: '7 990 ₽' }
+          ]
+        },
+        {
+          id: 'roblox',
+          name: 'Roblox',
+          shortName: 'Roblox',
+          subtitle: 'Robux и подарочные карты',
+          badge: 'ПОПУЛЯРНО',
+          featured: false,
+          image: ARTWORK_MOCKUPS.roblox,
+          gradient: 'linear-gradient(135deg, #132238 0%, #0b0f10 100%)',
+          accent: '#3b82f6',
+          inputLabel: 'Никнейм Roblox или примечание',
+          inputPlaceholder: 'Необязательно',
+          inputHint: 'Можно оставить пустым — менеджер уточнит детали',
+          inputRequired: false,
+          inputNumeric: false,
+          iconSvg: `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
+            <rect x="16" y="16" width="32" height="32" rx="6" transform="rotate(-12 32 32)" fill="#3b82f6" fill-opacity="0.25" stroke="#60a5fa" stroke-width="2.5"/>
+            <rect x="27" y="27" width="10" height="10" rx="2" transform="rotate(-12 32 32)" fill="#93c5fd"/>
+          </svg>`,
+          packs: [
+            { id: 'rbx-400', name: '400 R$ (пример)', price: 490, priceLabel: '490 ₽' },
+            { id: 'rbx-800', name: '800 R$ (пример)', price: 950, priceLabel: '950 ₽' },
+            { id: 'rbx-1700', name: '1700 R$ (пример)', price: 1890, priceLabel: '1 890 ₽' },
+            { id: 'rbx-4500', name: '4500 R$ (пример)', price: 4690, priceLabel: '4 690 ₽' }
+          ]
+        },
+        {
+          id: 'appstore',
+          name: 'App Store',
+          shortName: 'App Store',
+          subtitle: 'Подарочные карты',
+          badge: '',
+          featured: false,
+          image: ARTWORK_MOCKUPS.appstore,
+          gradient: 'linear-gradient(135deg, #182742 0%, #0b0f10 100%)',
+          accent: '#60a5fa',
+          inputLabel: 'Регион аккаунта или email',
+          inputPlaceholder: 'Например: USA / name@mail.com',
+          inputHint: 'Укажите регион App Store для подбора нужного кода',
+          inputRequired: false,
+          inputNumeric: false,
+          iconSvg: `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
+            <rect x="12" y="18" width="40" height="28" rx="7" fill="#60a5fa" fill-opacity="0.2" stroke="#93c5fd" stroke-width="2.5"/>
+            <path d="M26 39l6-14 6 14M28.5 34h7" stroke="#dbeafe" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+          packs: [
+            { id: 'as-10', name: 'App Store $10 (пример)', price: 990, priceLabel: '990 ₽' },
+            { id: 'as-25', name: 'App Store $25 (пример)', price: 2450, priceLabel: '2 450 ₽' },
+            { id: 'as-50', name: 'App Store $50 (пример)', price: 4850, priceLabel: '4 850 ₽' }
+          ]
+        },
+        {
+          id: 'googleplay',
+          name: 'Google Play',
+          shortName: 'Google Play',
+          subtitle: 'Карты и баланс',
+          badge: '',
+          featured: false,
+          image: ARTWORK_MOCKUPS.googleplay,
+          gradient: 'linear-gradient(135deg, #0f2922 0%, #0b0f10 100%)',
+          accent: '#10b981',
+          inputLabel: 'Регион аккаунта или email',
+          inputPlaceholder: 'Например: USA / name@gmail.com',
+          inputHint: 'Укажите регион Google Play для корректной активации',
+          inputRequired: false,
+          inputNumeric: false,
+          iconSvg: `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
+            <path d="M20 14l28 18-28 18V14z" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>`,
+          packs: [
+            { id: 'gp-10', name: 'Google Play $10 (пример)', price: 990, priceLabel: '990 ₽' },
+            { id: 'gp-25', name: 'Google Play $25 (пример)', price: 2450, priceLabel: '2 450 ₽' },
+            { id: 'gp-50', name: 'Google Play $50 (пример)', price: 4850, priceLabel: '4 850 ₽' }
+          ]
+        },
+        {
+          id: 'playstation',
+          name: 'PlayStation',
+          shortName: 'PlayStation',
+          subtitle: 'Карты пополнения',
+          badge: '',
+          featured: false,
+          image: ARTWORK_MOCKUPS.playstation,
+          gradient: 'linear-gradient(135deg, #162347 0%, #0b0f10 100%)',
+          accent: '#60a5fa',
+          inputLabel: 'Регион PSN или email',
+          inputPlaceholder: 'Например: USA / TR / name@mail.com',
+          inputHint: 'Укажите регион аккаунта PlayStation Store',
+          inputRequired: false,
+          inputNumeric: false,
+          iconSvg: `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
+            <rect x="10" y="18" width="44" height="28" rx="7" fill="#3b82f6" fill-opacity="0.22" stroke="#93c5fd" stroke-width="2.5"/>
+            <path d="M24 32h16M32 24v16" stroke="#dbeafe" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+          packs: [
+            { id: 'ps-10', name: 'PlayStation $10 (пример)', price: 1050, priceLabel: '1 050 ₽' },
+            { id: 'ps-25', name: 'PlayStation $25 (пример)', price: 2550, priceLabel: '2 550 ₽' },
+            { id: 'ps-50', name: 'PlayStation $50 (пример)', price: 4990, priceLabel: '4 990 ₽' }
+          ]
+        }
+      ]
+    };
+
+    // Состояние приложения
+    const state = {
+      activeTab: 'home',
+      catalogFilter: 'all',
+      promoApplied: false,
+      activeCategory: null,
+      selectedPack: null,
+      orders: [
+        {
+          id: 'CX-1042',
+          categoryName: 'PUBG MOBILE (UC)',
+          packName: '60 UC',
+          customerInput: '5194827361',
+          total: 102,
+          date: 'Сегодня, 12:14',
+          status: 'Ожидает оплаты'
+        }
+      ],
+      lastCreatedOrder: null
+    };
+
+    let toastTimer = null;
+
+    function formatRub(num) {
+      return Math.round(num).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function getDiscountedPrice(price) {
+      return state.promoApplied ? Math.round(price * (1 - STORE_CONFIG.promoDiscount)) : price;
+    }
+
+    function haptic() {
+      try {
+        if (navigator.vibrate) navigator.vibrate(12);
+      } catch (e) {}
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toastText');
+      txt.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2400);
+    }
+
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Скопировано в буфер');
+      } catch (err) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function switchTab(tabName) {
+      haptic();
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-[#10b981]', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+
+      if (tabName === 'profile') renderProfile();
+      if (tabName === 'catalog') renderCatalogList();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyPromoFromBanner() {
+      haptic();
+      if (state.promoApplied) {
+        copyText(STORE_CONFIG.promoCode, 'Промокод START уже активен (-5%)');
+        return;
+      }
+      state.promoApplied = true;
+      const btn = document.getElementById('promoBtn');
+      btn.textContent = 'Активен ✓';
+      btn.classList.remove('bg-[#10b981]', 'text-[#05110c]');
+      btn.classList.add('bg-white/15', 'text-[#34d399]', 'border', 'border-[#10b981]/40');
+      showToast('Промокод START применён: скидка 5%');
+      renderCatalogList();
+      renderProfile();
+    }
+
+    function openSupport() {
+      haptic();
+      copyText('@' + STORE_CONFIG.supportUsername, 'Поддержка: @' + STORE_CONFIG.supportUsername + ' (скопировано)');
+    }
+
+    function renderHomeCategories() {
+      const container = document.getElementById('categoryGrid');
+      const featured = STORE_CONFIG.categories.filter(c => c.featured);
+      const regular = STORE_CONFIG.categories.filter(c => !c.featured);
+
+      let html = '';
+      featured.forEach(cat => {
+        html += `
+          <div onclick="openCategory('${cat.id}')" class="pressable relative overflow-hidden rounded-3xl border border-white/10 p-4 min-h-[154px] flex items-center justify-between" style="background:${cat.gradient}">
+            ${cat.image ? `<img src="${cat.image}" alt="${cat.name}" class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none" />` : ''}
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0b0f10]/85 via-[#0b0f10]/45 to-transparent pointer-events-none"></div>
+            <div class="relative z-10 pr-2">
+              ${cat.badge ? `<span class="inline-block px-2 py-0.5 rounded-md bg-[#10b981] text-[#05110c] text-[10px] font-black uppercase mb-2">${cat.badge}</span>` : ''}
+              <h3 class="text-lg font-black text-white leading-tight">${cat.name}</h3>
+              <p class="text-[11px] text-slate-200 mt-1">${cat.subtitle}</p>
+              <div class="inline-flex items-center gap-1.5 mt-3 text-[11px] font-bold text-[#34d399]">
+                Выбрать номинал →
+              </div>
+            </div>
+            <div class="relative z-10 shrink-0">${cat.iconSvg}</div>
+          </div>
+        `;
+      });
+
+      html += `<div class="grid grid-cols-2 gap-3">`;
+      regular.forEach(cat => {
+        html += `
+          <div onclick="openCategory('${cat.id}')" class="pressable relative overflow-hidden rounded-2xl border border-white/10 p-3.5 min-h-[152px] flex flex-col justify-between" style="background:${cat.gradient}">
+            ${cat.image ? `<img src="${cat.image}" alt="${cat.name}" class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none" />` : ''}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f10]/90 via-[#0b0f10]/35 to-transparent pointer-events-none"></div>
+            <div class="relative z-10 flex items-start justify-between">
+              ${cat.iconSvg}
+              ${cat.badge ? `<span class="px-1.5 py-0.5 rounded bg-black/50 backdrop-blur-sm text-[9px] font-bold text-white">${cat.badge}</span>` : ''}
+            </div>
+            <div class="relative z-10 mt-3">
+              <h3 class="text-sm font-extrabold text-white leading-tight">${cat.name}</h3>
+              <p class="text-[10px] text-slate-200 mt-0.5 leading-snug">${cat.subtitle}</p>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      container.innerHTML = html;
+    }
+
+    function renderCatalogFilters() {
+      const filtersEl = document.getElementById('catalogFilters');
+      const items = [{ id: 'all', label: 'Все' }, ...STORE_CONFIG.categories.map(c => ({ id: c.id, label: c.shortName }))];
+      filtersEl.innerHTML = items.map(item => {
+        const active = state.catalogFilter === item.id;
+        return `
+          <button
+            onclick="setCatalogFilter('${item.id}')"
+            class="pressable shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold border ${active ? 'bg-[#10b981] text-[#05110c] border-[#10b981]' : 'bg-[#12181b] text-slate-300 border-white/10'}"
+          >
+            ${item.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCatalogFilter(filterId) {
+      haptic();
+      state.catalogFilter = filterId;
+      renderCatalogFilters();
+      renderCatalogList();
+    }
+
+    function renderCatalogList() {
+      renderCatalogFilters();
+      const query = (document.getElementById('catalogSearch').value || '').trim().toLowerCase();
+      const listEl = document.getElementById('catalogList');
+      const rows = [];
+
+      STORE_CONFIG.categories.forEach(cat => {
+        if (state.catalogFilter !== 'all' && cat.id !== state.catalogFilter) return;
+        cat.packs.forEach(pack => {
+          const hay = `${cat.name} ${pack.name}`.toLowerCase();
+          if (query && !hay.includes(query)) return;
+          rows.push({ cat, pack });
+        });
+      });
+
+      document.getElementById('catalogCount').textContent = `${rows.length} поз.`;
+
+      if (!rows.length) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-[#12181b] border border-white/10 p-6 text-center text-xs text-slate-400">
+            По вашему запросу ничего не найдено.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(({ cat, pack }) => {
+        const finalPrice = getDiscountedPrice(pack.price);
+        return `
+          <div onclick="openCategory('${cat.id}', '${pack.id}')" class="pressable rounded-2xl bg-[#12181b] border border-white/10 hover:border-[#10b981]/40 p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#34d399]">${cat.shortName}</div>
+              <div class="text-sm font-extrabold text-white truncate">${pack.name}</div>
+            </div>
+            <div class="shrink-0 flex items-center gap-2.5">
+              <div class="text-right">
+                ${state.promoApplied ? `<div class="text-[10px] text-slate-500 line-through">${formatRub(pack.price)}</div>` : ''}
+                <div class="text-sm font-black text-white">${formatRub(finalPrice)}</div>
+              </div>
+              <span class="px-2.5 py-1.5 rounded-xl bg-[#10b981]/15 border border-[#10b981]/30 text-[11px] font-bold text-[#34d399]">
+                Купить
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCategory(catId, preselectedPackId) {
+      haptic();
+      const cat = STORE_CONFIG.categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      state.activeCategory = cat;
+      state.selectedPack = cat.packs.find(p => p.id === preselectedPackId) || cat.packs[0];
+
+      document.getElementById('sheetCatTitle').textContent = cat.name;
+      document.getElementById('sheetCatSubtitle').textContent = cat.subtitle;
+      document.getElementById('sheetInputLabel').textContent = cat.inputLabel;
+      const inputEl = document.getElementById('sheetCustomerInput');
+      inputEl.value = '';
+      inputEl.placeholder = cat.inputPlaceholder;
+      inputEl.inputMode = cat.inputNumeric ? 'numeric' : 'text';
+      document.getElementById('sheetInputHint').textContent = cat.inputHint;
+      document.getElementById('sheetInputError').classList.add('hidden');
+
+      document.getElementById('checkoutFormView').classList.remove('hidden');
+      document.getElementById('checkoutSuccessView').classList.add('hidden');
+      document.getElementById('sheetPromoNote').classList.toggle('hidden', !state.promoApplied);
+
+      renderSheetPacks();
+      document.getElementById('categorySheet').classList.add('active');
+    }
+
+    function renderSheetPacks() {
+      const cat = state.activeCategory;
+      if (!cat) return;
+      const grid = document.getElementById('sheetPacksGrid');
+      grid.innerHTML = cat.packs.map(pack => {
+        const isSelected = state.selectedPack && state.selectedPack.id === pack.id;
+        const finalPrice = getDiscountedPrice(pack.price);
+        return `
+          <button
+            type="button"
+            onclick="selectSheetPack('${pack.id}')"
+            class="pressable text-left rounded-2xl p-3 border ${isSelected ? 'bg-[#10b981]/15 border-[#10b981] shadow-inner' : 'bg-[#0b0f10] border-white/10'}"
+          >
+            <div class="text-xs font-extrabold text-white">${pack.name}</div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span class="text-sm font-black ${isSelected ? 'text-[#34d399]' : 'text-slate-200'}">${formatRub(finalPrice)}</span>
+              ${state.promoApplied ? `<span class="text-[10px] text-slate-500 line-through">${formatRub(pack.price)}</span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const total = state.selectedPack ? getDiscountedPrice(state.selectedPack.price) : 0;
+      document.getElementById('sheetTotalPrice').textContent = formatRub(total);
+    }
+
+    function selectSheetPack(packId) {
+      haptic();
+      const cat = state.activeCategory;
+      if (!cat) return;
+      state.selectedPack = cat.packs.find(p => p.id === packId) || cat.packs[0];
+      renderSheetPacks();
+    }
+
+    function submitOrder() {
+      haptic();
+      const cat = state.activeCategory;
+      const pack = state.selectedPack;
+      if (!cat || !pack) return;
+
+      const inputEl = document.getElementById('sheetCustomerInput');
+      const errEl = document.getElementById('sheetInputError');
+      const val = inputEl.value.trim();
+
+      if (cat.inputRequired) {
+        if (!val) {
+          errEl.textContent = 'Пожалуйста, укажите игровой ID';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (cat.inputNumeric && !/^\d{6,14}$/.test(val)) {
+          errEl.textContent = 'ID должен содержать только цифры (от 6 до 14 символов)';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+      errEl.classList.add('hidden');
+
+      const orderId = 'CX-' + Math.floor(1050 + Math.random() * 8900);
+      const total = getDiscountedPrice(pack.price);
+      const order = {
+        id: orderId,
+        categoryName: cat.name,
+        packName: pack.name,
+        customerInput: val || 'Не указан',
+        total,
+        date: 'Только что',
+        status: 'Ожидает оплаты'
+      };
+
+      state.orders.unshift(order);
+      state.lastCreatedOrder = order;
+      renderProfile();
+
+      document.getElementById('successOrderSummary').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">Номер заказа:</span><span class="font-mono font-bold text-[#34d399]">#${order.id}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Товар:</span><span class="font-bold text-white">${order.packName}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Данные:</span><span class="font-bold text-white">${order.customerInput}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Сумма:</span><span class="font-black text-white">${formatRub(order.total)}</span></div>
+      `;
+
+      document.getElementById('checkoutFormView').classList.add('hidden');
+      document.getElementById('checkoutSuccessView').classList.remove('hidden');
+      showToast('Демо-заказ #' + order.id + ' оформлен');
+    }
+
+    function copyLastOrderDetails() {
+      if (!state.lastCreatedOrder) return;
+      const o = state.lastCreatedOrder;
+      const text = `Заказ #${o.id}\nТовар: ${o.categoryName} — ${o.packName}\nДанные: ${o.customerInput}\nСумма: ${formatRub(o.total)}`;
+      copyText(text, 'Детали заказа скопированы');
+    }
+
+    function renderProfile() {
+      const badge = document.getElementById('profilePromoBadge');
+      if (state.promoApplied) {
+        badge.className = 'mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#10b981]/20 border border-[#10b981]/40 text-[10px] font-bold text-[#34d399]';
+        badge.textContent = '🔥 Промокод START активен (-5%)';
+      } else {
+        badge.className = 'mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-slate-300';
+        badge.textContent = 'Промокод не применён';
+      }
+
+      document.getElementById('profileOrdersCount').textContent = state.orders.length;
+      const list = document.getElementById('profileOrdersList');
+
+      if (!state.orders.length) {
+        list.innerHTML = `<div class="rounded-2xl bg-[#12181b] border border-white/10 p-5 text-center text-xs text-slate-400">Заказов пока нет</div>`;
+        return;
+      }
+
+      list.innerHTML = state.orders.map(o => `
+        <div class="rounded-2xl bg-[#12181b] border border-white/10 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-[#34d399]">#${o.id}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">${o.status}</span>
+          </div>
+          <div class="text-sm font-extrabold text-white">${o.packName} <span class="text-xs font-medium text-slate-400">• ${o.categoryName}</span></div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>ID/данные: <span class="text-slate-200 font-semibold">${o.customerInput}</span></span>
+            <span class="text-white font-black">${formatRub(o.total)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openMediaDrawer() {
+      haptic();
+      const slots = [
+        { key: 'hero', label: 'Главный баннер', path: STORE_CONFIG.filePaths.hero, target: 'banner' },
+        { key: 'promo', label: 'Промо-баннер', path: STORE_CONFIG.filePaths.promo, target: 'promo' },
+        { key: 'pubg', label: 'PUBG MOBILE', path: STORE_CONFIG.filePaths.pubg, target: 'cat' },
+        { key: 'roblox', label: 'Roblox', path: STORE_CONFIG.filePaths.roblox, target: 'cat' },
+        { key: 'appstore', label: 'App Store', path: STORE_CONFIG.filePaths.appstore, target: 'cat' },
+        { key: 'googleplay', label: 'Google Play', path: STORE_CONFIG.filePaths.googleplay, target: 'cat' },
+        { key: 'playstation', label: 'PlayStation', path: STORE_CONFIG.filePaths.playstation, target: 'cat' }
+      ];
+
+      document.getElementById('mediaSlotsContainer').innerHTML = slots.map(slot => `
+        <div class="rounded-2xl bg-[#0b0f10] border border-white/10 p-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white">${slot.label}</div>
+            <div class="text-[10px] text-slate-400 font-mono truncate">${slot.path}</div>
+          </div>
+          <label class="pressable shrink-0 px-3 py-1.5 rounded-xl bg-[#10b981]/15 border border-[#10b981]/40 text-[11px] font-bold text-[#34d399] cursor-pointer">
+            Файл
+            <input type="file" accept="image/*" class="hidden" onchange="handleLocalArtworkUpload(event, '${slot.key}', '${slot.target}')" />
+          </label>
+        </div>
+      `).join('');
+
+      document.getElementById('mediaSheet').classList.add('active');
+    }
+
+    function handleLocalArtworkUpload(event, key, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        if (target === 'banner') STORE_CONFIG.banners.hero = dataUrl;
+        else if (target === 'promo') STORE_CONFIG.banners.promo = dataUrl;
+        else {
+          const cat = STORE_CONFIG.categories.find(c => c.id === key);
+          if (cat) cat.image = dataUrl;
+        }
+        applyCustomBanners();
+        renderHomeCategories();
+        showToast('Загружено: ' + file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyCustomBanners() {
+      if (STORE_CONFIG.banners.hero) {
+        document.getElementById('heroImg').src = STORE_CONFIG.banners.hero;
+      }
+      if (STORE_CONFIG.banners.promo) {
+        document.getElementById('promoImg').src = STORE_CONFIG.banners.promo;
+      }
+    }
+
+    function closeSheet(id) {
+      haptic();
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    }
+
+    function handleBackdropClick(event, id) {
+      if (event.target && event.target.id === id) {
+        closeSheet(id);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyCustomBanners();
+      renderHomeCategories();
+      renderCatalogList();
+      renderProfile();
+    });
+  </script>
+</body>
+</html>
