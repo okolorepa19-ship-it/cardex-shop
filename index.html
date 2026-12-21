@@ -434,7 +434,16 @@
     </div>
 
   </div>
+<div id="paymentBox" class="payment-box">
+  <div><strong>Способ:</strong> <span id="payBank"></span></div>
+  <div><strong>Реквизиты:</strong> <span id="payCard"></span></div>
+  <div><strong>Получатель:</strong> <span id="payRecipient"></span></div>
+  <button type="button" id="copyRequisitesBtn">Скопировать реквизиты</button>
 
+  <label for="receiptInput">Скриншот или фото чека</label>
+  <input type="file" id="receiptInput" accept="image/*" required />
+  <button type="button" id="submitOrderBtn">Отправить заказ</button>
+</div>
   <!-- ==================== СКРИПТ И КОНФИГУРАЦИЯ МАГАЗИНА ==================== -->
   <script>
     function svgToDataUri(svg) {
@@ -1156,7 +1165,78 @@
         closeSheet(id);
       }
     }
+async function submitOrderWithReceipt({ itemTitle, itemPrice, playerId, comment, receiptFile }) {
+  const tg = window.Telegram?.WebApp;
+  const user = tg?.initDataUnsafe?.user;
+  const buyer = user?.username ? `@${user.username}` : (user?.first_name || "Клиент");
+  const buyerId = user?.id ? String(user.id) : "";
 
+  if (!receiptFile) {
+    alert("Пожалуйста, прикрепите скриншот или фото чека об оплате.");
+    return false;
+  }
+
+  const formData = new FormData();
+  formData.append("itemTitle", itemTitle);
+  formData.append("itemPrice", itemPrice);
+  formData.append("playerId", playerId);
+  formData.append("buyer", buyer);
+  formData.append("buyerId", buyerId);
+  formData.append("comment", comment || "");
+  formData.append("receipt", receiptFile);
+
+  const res = await fetch(STORE_CONFIG.workerUrl, {
+    method: "POST",
+    body: formData,
+  });
+
+  const data = await res.json();
+  if (!data.ok) {
+    alert("Не удалось отправить заявку: " + (data.error || "попробуйте ещё раз"));
+    return false;
+  }
+
+  return true;
+}
+    function initPaymentBox({ itemTitle, itemPrice }) {
+  const { bank, cardNumber, recipient } = STORE_CONFIG.paymentDetails || {};
+  document.getElementById("payBank").textContent = bank || "";
+  document.getElementById("payCard").textContent = cardNumber || "";
+  document.getElementById("payRecipient").textContent = recipient || "";
+
+  const copyBtn = document.getElementById("copyRequisitesBtn");
+  copyBtn.onclick = async () => {
+    const text = `${bank || ""}\n${cardNumber || ""}\n${recipient || ""}`.trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Скопировано";
+      setTimeout(() => (copyBtn.textContent = "Скопировать реквизиты"), 1500);
+    } catch {
+      alert("Скопируйте вручную: " + text);
+    }
+  };
+
+  const submitBtn = document.getElementById("submitOrderBtn");
+  submitBtn.onclick = async () => {
+    const playerId = document.getElementById("playerIdInput")?.value?.trim() || "";
+    const comment = document.getElementById("commentInput")?.value?.trim() || "";
+    const receiptFile = document.getElementById("receiptInput")?.files?.[0];
+
+    submitBtn.disabled = true;
+    const ok = await submitOrderWithReceipt({
+      itemTitle,
+      itemPrice,
+      playerId,
+      comment,
+      receiptFile,
+    });
+    submitBtn.disabled = false;
+
+    if (ok) {
+      alert("Заявка отправлена!");
+    }
+  };
+}
     document.addEventListener('DOMContentLoaded', () => {
       applyCustomBanners();
       renderHomeCategories();
