@@ -617,7 +617,7 @@
           id: 'roblox',
           name: 'Roblox',
           shortName: 'Roblox',
-          subtitle: 'Robux и подарочные карты',
+          subtitle: 'Подарочные карты • ∞ в наличии',
           badge: 'ПОПУЛЯРНО',
           featured: false,
           image: ARTWORK_MOCKUPS.roblox,
@@ -633,17 +633,16 @@
             <rect x="27" y="27" width="10" height="10" rx="2" transform="rotate(-12 32 32)" fill="#93c5fd"/>
           </svg>`,
           packs: [
-            { id: 'rbx-400', name: '400 R$ (пример)', price: 490, priceLabel: '490 ₽' },
-            { id: 'rbx-800', name: '800 R$ (пример)', price: 950, priceLabel: '950 ₽' },
-            { id: 'rbx-1700', name: '1700 R$ (пример)', price: 1890, priceLabel: '1 890 ₽' },
-            { id: 'rbx-4500', name: '4500 R$ (пример)', price: 4690, priceLabel: '4 690 ₽' }
+            { id: 'rbx-10', name: '10$', price: 1100, priceLabel: '1 100 ₽' },
+            { id: 'rbx-25', name: '25$', price: 2450, priceLabel: '2 450 ₽' },
+            { id: 'rbx-100', name: '100$', price: 10000, priceLabel: '10 000 ₽' }
           ]
         },
         {
           id: 'appstore',
-          name: 'App Store',
+          name: 'App Store & iTunes',
           shortName: 'App Store',
-          subtitle: 'Подарочные карты',
+          subtitle: 'Подарочные карты • ∞ в наличии',
           badge: '',
           featured: false,
           image: ARTWORK_MOCKUPS.appstore,
@@ -659,9 +658,10 @@
             <path d="M26 39l6-14 6 14M28.5 34h7" stroke="#dbeafe" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>`,
           packs: [
-            { id: 'as-10', name: 'App Store $10 (пример)', price: 990, priceLabel: '990 ₽' },
-            { id: 'as-25', name: 'App Store $25 (пример)', price: 2450, priceLabel: '2 450 ₽' },
-            { id: 'as-50', name: 'App Store $50 (пример)', price: 4850, priceLabel: '4 850 ₽' }
+            { id: 'as-10', name: '10$', price: 1100, priceLabel: '1 100 ₽' },
+            { id: 'as-25', name: '25$', price: 2700, priceLabel: '2 700 ₽' },
+            { id: 'as-50', name: '50$', price: 7150, priceLabel: '7 150 ₽' },
+            { id: 'as-100', name: '100$', price: 9150, priceLabel: '9 150 ₽' }
           ]
         },
         {
@@ -692,7 +692,7 @@
           id: 'playstation',
           name: 'PlayStation',
           shortName: 'PlayStation',
-          subtitle: 'Карты пополнения',
+          subtitle: 'Карты пополнения • ∞ в наличии',
           badge: '',
           featured: false,
           image: ARTWORK_MOCKUPS.playstation,
@@ -708,9 +708,9 @@
             <path d="M24 32h16M32 24v16" stroke="#dbeafe" stroke-width="2.5" stroke-linecap="round"/>
           </svg>`,
           packs: [
-            { id: 'ps-10', name: 'PlayStation $10 (пример)', price: 1050, priceLabel: '1 050 ₽' },
-            { id: 'ps-25', name: 'PlayStation $25 (пример)', price: 2550, priceLabel: '2 550 ₽' },
-            { id: 'ps-50', name: 'PlayStation $50 (пример)', price: 4990, priceLabel: '4 990 ₽' }
+            { id: 'ps-25', name: '25$', price: 2450, priceLabel: '2 450 ₽' },
+            { id: 'ps-50', name: '50$', price: 5150, priceLabel: '5 150 ₽' },
+            { id: 'ps-100', name: '100$', price: 10000, priceLabel: '10 000 ₽' }
           ]
         }
       ]
@@ -1202,7 +1202,7 @@
           <div class="text-sm font-extrabold text-white">${o.packName} <span class="text-xs font-medium text-slate-400">• ${o.categoryName}</span></div>
           <div class="flex items-center justify-between text-[11px] text-slate-400">
             <span>ID/данные: <span class="text-slate-200 font-semibold">${o.customerInput}</span></span>
-            <span class="text-white font-black">${formatRub(o.total)}</span>
+            <span class="text-white font-black">${formatRub(order.total)}</span>
           </div>
         </div>
       `).join('');
