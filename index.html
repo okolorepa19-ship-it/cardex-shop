@@ -11,12 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-main: #0b0f10;
-      --bg-surface: #12181b;
-      --bg-surface-hover: #192226;
+      --bg-main: #0c0f0e;
+      --bg-surface: #151918;
+      --accent-lime: #84cc16;
       --accent-emerald: #10b981;
-      --accent-blue: #3b82f6;
-      --border-subtle: rgba(255, 255, 255, 0.08);
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
     }
@@ -29,7 +27,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #050708;
+      background-color: #050706;
       color: var(--text-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
@@ -42,20 +40,13 @@
       min-height: 100vh;
       margin: 0 auto;
       background-color: var(--bg-main);
-      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
-      padding-bottom: 84px;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+      padding-bottom: 88px;
       overflow-x: hidden;
     }
 
-    .hero-glow {
-      background:
-        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.24), transparent 55%),
-        radial-gradient(circle at 15% 85%, rgba(59, 130, 246, 0.20), transparent 50%),
-        linear-gradient(145deg, #0d1416 0%, #0b0f10 100%);
-    }
-
     .glass-nav {
-      background: rgba(11, 15, 16, 0.92);
+      background: rgba(12, 15, 14, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
@@ -72,16 +63,32 @@
       pointer-events: none;
     }
 
+    .story-ring {
+      border: 2px solid #84cc16;
+      box-shadow: 0 0 0 2px rgba(132, 204, 22, 0.16);
+    }
+
+    .bento-card {
+      border-radius: 22px;
+      overflow: hidden;
+      background: #151918;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bento-card.featured-ring {
+      border-color: rgba(132, 204, 22, 0.45);
+    }
+
     .tab-view {
       display: none;
-      animation: fadeIn 0.22s ease;
+      animation: fadeIn 0.2s ease;
     }
     .tab-view.active {
       display: block;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -126,67 +133,51 @@
 
   <div class="app-shell">
 
-    <div id="toast" class="toast fixed top-4 left-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-[#12181b] border border-[#10b981]/40 text-xs font-semibold text-white shadow-2xl flex items-center gap-2 whitespace-nowrap max-w-[92vw]">
-      <span class="w-2 h-2 rounded-full bg-[#10b981] shrink-0"></span>
+    <div id="toast" class="toast fixed top-4 left-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-[#151918] border border-[#84cc16]/50 text-xs font-semibold text-white shadow-2xl flex items-center gap-2 whitespace-nowrap max-w-[92vw]">
+      <span class="w-2 h-2 rounded-full bg-[#84cc16] shrink-0"></span>
       <span id="toastText" class="truncate">Скопировано</span>
     </div>
 
-    <header class="sticky top-0 z-30 glass-nav border-b border-white/5 px-4 py-3 flex items-center justify-between">
+    <!-- Шапка по центру -->
+    <header class="sticky top-0 z-30 glass-nav border-b border-white/5 px-4 py-3.5 flex items-center justify-center">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10b981] to-[#3b82f6] p-[1.5px] shadow-lg shadow-[#10b981]/20">
-          <div class="w-full h-full rounded-[10px] bg-[#0b0f10] flex items-center justify-center font-black text-sm tracking-tight text-white">
-            C<span class="text-[#10b981]">X</span>
-          </div>
-        </div>
-        <div>
-          <div class="font-extrabold text-[15px] tracking-wide leading-tight flex items-center gap-1.5">
-            CARDEX
-            <span class="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse"></span>
-          </div>
-          <div class="text-[11px] text-slate-400 font-medium leading-tight">Цифровые товары • 24/7</div>
-        </div>
+        <span class="text-xl font-black tracking-[0.18em] text-[#84cc16] uppercase">CARDEX</span>
+        <span class="text-lg font-black tracking-wider text-white uppercase">SHOP</span>
       </div>
-
-      <button onclick="openSupport()" class="pressable px-3 py-1.5 rounded-xl bg-[#12181b] border border-white/10 hover:border-[#10b981]/40 text-[11px] font-semibold text-slate-200 flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5 text-[#10b981]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-        </svg>
-        Поддержка
-      </button>
     </header>
 
-    <main class="px-4 pt-4">
+    <main class="px-3.5 pt-3">
 
       <!-- ==================== ВКЛАДКА: ГЛАВНАЯ ==================== -->
-      <section id="tab-home" class="tab-view active space-y-4">
-        <div id="heroBanner" class="hero-glow relative overflow-hidden rounded-3xl border border-white/10 p-5 min-h-[192px] flex flex-col justify-between">
-          <img id="heroImg" alt="CARDEX Banner" class="absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f10]/90 via-[#0b0f10]/45 to-transparent pointer-events-none"></div>
-          <div class="relative z-10">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10b981]/20 border border-[#10b981]/40 text-[#34d399] text-[10px] font-bold uppercase tracking-wider mb-3">
-              ⚡ Онлайн-витрина
-            </span>
-            <h1 class="text-xl font-black tracking-tight leading-snug text-white drop-shadow">
-              CARDEX — Магазин<br />цифровых товаров
-            </h1>
-            <p class="text-[12px] text-slate-200 mt-1.5 max-w-[88%]">
-              Ручная выдача за 5–15 минут • Гарантия • Поддержка
-            </p>
+      <section id="tab-home" class="tab-view active space-y-3.5">
+
+        <!-- Лента историй -->
+        <div id="storiesRow" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Узкая инфо-плашка -->
+        <div class="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-[#3f1414] via-[#5c1919] to-[#281111] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="text-[11px] font-black uppercase tracking-wide text-white leading-tight">
+              Оплата СБП / Карта • 5–15 мин
+            </div>
+            <div class="text-[10px] text-rose-100/80 truncate">
+              Ручная проверка чека в Telegram
+            </div>
           </div>
-          <div class="relative z-10 flex items-center gap-2 mt-4">
-            <button onclick="switchTab('catalog')" class="pressable px-4 py-2 rounded-xl bg-[#10b981] text-[#05110c] font-bold text-xs shadow-lg shadow-[#10b981]/25">
-              Открыть каталог
-            </button>
-            <span class="text-[11px] text-slate-200 font-medium px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-sm">∞ Всегда в наличии</span>
-          </div>
+          <button onclick="openInfoSheet('delivery')" class="pressable shrink-0 px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 text-[11px] font-bold text-white">
+            Подробнее
+          </button>
         </div>
 
-        <div class="flex items-center justify-between pt-1">
-          <h2 class="text-sm font-extrabold tracking-wide text-white">Категории</h2>
-          <button onclick="switchTab('catalog')" class="pressable text-[11px] font-semibold text-[#10b981]">Все позиции →</button>
-        </div>
+        <!-- Неоновый разделитель -->
+        <div class="h-[3px] w-full rounded-full bg-gradient-to-r from-[#84cc16] via-[#a3e635] to-[#10b981] opacity-90"></div>
 
-        <div id="categoryGrid" class="space-y-3"></div>
+        <!-- Асимметричная сетка (Bento) -->
+        <div id="bentoGrid" class="grid grid-cols-2 gap-3"></div>
+
+        <!-- Нижний ряд карточек -->
+        <div id="bottomGrid" class="grid grid-cols-2 gap-3 pt-0.5"></div>
+
       </section>
 
       <!-- ==================== ВКЛАДКА: КАТАЛОГ ==================== -->
@@ -205,7 +196,7 @@
               type="text"
               placeholder="Поиск: 60 UC, Roblox, App Store..."
               oninput="renderCatalogList()"
-              class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#12181b] border border-white/10 focus:border-[#10b981]/60 focus:outline-none text-xs text-white placeholder-slate-500"
+              class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#151918] border border-white/10 focus:border-[#84cc16]/70 focus:outline-none text-xs text-white placeholder-slate-500"
             />
           </div>
           <div id="catalogFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -215,9 +206,9 @@
 
       <!-- ==================== ВКЛАДКА: ПРОФИЛЬ ==================== -->
       <section id="tab-profile" class="tab-view space-y-4">
-        <div class="rounded-3xl bg-[#12181b] border border-white/10 p-4 flex items-center gap-3.5">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#10b981] to-[#3b82f6] p-[2px] shrink-0">
-            <div class="w-full h-full rounded-[14px] bg-[#0b0f10] flex items-center justify-center font-black text-lg text-white">
+        <div class="rounded-3xl bg-[#151918] border border-white/10 p-4 flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#84cc16] to-[#10b981] p-[2px] shrink-0">
+            <div class="w-full h-full rounded-[14px] bg-[#0c0f0e] flex items-center justify-center font-black text-lg text-white">
               CX
             </div>
           </div>
@@ -228,14 +219,14 @@
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div class="rounded-2xl bg-[#12181b] border border-white/10 p-3.5">
+          <div class="rounded-2xl bg-[#151918] border border-white/10 p-3.5">
             <div class="text-[11px] text-slate-400 font-medium">Заказов</div>
             <div id="profileOrdersCount" class="text-2xl font-black text-white mt-0.5">0</div>
           </div>
-          <div class="rounded-2xl bg-[#12181b] border border-white/10 p-3.5">
-            <div class="text-[11px] text-slate-400 font-medium">Выдача заказов</div>
-            <div class="text-sm font-extrabold text-[#34d399] mt-2">5–15 минут ⚡</div>
-          </div>
+          <button onclick="openSupport()" class="pressable rounded-2xl bg-[#151918] border border-[#84cc16]/35 p-3.5 text-left">
+            <div class="text-[11px] text-slate-400 font-medium">Поддержка</div>
+            <div class="text-sm font-extrabold text-[#a3e635] mt-2">@cardex_support25 →</div>
+          </button>
         </div>
 
         <div class="space-y-2.5">
@@ -249,10 +240,11 @@
 
     </main>
 
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 glass-nav border-t border-white/10 px-3 py-2 flex items-center justify-around">
-      <button data-tab="home" onclick="switchTab('home')" class="nav-btn pressable flex-1 py-1.5 rounded-xl flex flex-col items-center gap-1 text-[#10b981]">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>
+    <!-- Нижняя навигация -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 glass-nav border-t border-white/10 px-2 py-2 flex items-center justify-around">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-btn pressable flex-1 py-1.5 rounded-xl flex flex-col items-center gap-1 text-[#84cc16]">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5L12 3z"/>
         </svg>
         <span class="text-[10px] font-bold">Главная</span>
       </button>
@@ -270,11 +262,18 @@
         </svg>
         <span class="text-[10px] font-bold">Профиль</span>
       </button>
+
+      <button onclick="openSupport()" class="pressable flex-1 py-1.5 rounded-xl flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Чат</span>
+      </button>
     </nav>
 
     <!-- ==================== ШТОРКА: ВЫБОР НОМИНАЛА И ОФОРМЛЕНИЕ ==================== -->
     <div id="categorySheet" class="sheet-backdrop fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClick(event, 'categorySheet')">
-      <div class="sheet-panel w-full max-w-[480px] bg-[#12181b] rounded-t-3xl border-t border-white/10 max-h-[92vh] flex flex-col">
+      <div class="sheet-panel w-full max-w-[480px] bg-[#151918] rounded-t-3xl border-t border-white/10 max-h-[92vh] flex flex-col">
         <div class="flex justify-center pt-3 pb-1 shrink-0">
           <div class="w-10 h-1 rounded-full bg-white/20"></div>
         </div>
@@ -288,9 +287,7 @@
 
         <div id="checkoutFormView" class="p-4 overflow-y-auto space-y-4">
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-extrabold text-white">1. Выберите номинал</span>
-            </div>
+            <span class="block text-xs font-extrabold text-white mb-2">1. Выберите номинал</span>
             <div id="sheetPacksGrid" class="grid grid-cols-2 gap-2.5"></div>
           </div>
 
@@ -300,15 +297,15 @@
               id="sheetCustomerInput"
               type="text"
               placeholder="Например: 5123456789"
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0f10] border border-white/15 focus:border-[#10b981] focus:outline-none text-sm text-white placeholder-slate-500"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0c0f0e] border border-white/15 focus:border-[#84cc16] focus:outline-none text-sm text-white placeholder-slate-500"
             />
             <p id="sheetInputHint" class="text-[10px] text-slate-400 mt-1">Введите числовой ID персонажа (от 6 до 14 цифр)</p>
             <p id="sheetInputError" class="text-[11px] font-semibold text-rose-400 mt-1 hidden"></p>
           </div>
 
-          <div id="paymentBox" class="rounded-2xl bg-[#0b0f10] border border-[#10b981]/30 p-3.5 space-y-3">
+          <div id="paymentBox" class="rounded-2xl bg-[#0c0f0e] border border-[#84cc16]/35 p-3.5 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-[#34d399]">3. Оплата и чек</span>
+              <span class="text-[11px] font-extrabold text-[#a3e635]">3. Оплата и чек</span>
               <span class="text-[10px] px-2 py-0.5 rounded-md bg-white/5 text-slate-300 font-semibold">Перевод</span>
             </div>
             <div class="text-xs text-slate-200 space-y-1.5">
@@ -330,16 +327,16 @@
               type="button"
               id="copyRequisitesBtn"
               onclick="copyRequisites()"
-              class="pressable w-full py-2 rounded-xl bg-[#10b981]/15 border border-[#10b981]/35 text-[11px] font-bold text-[#34d399]"
+              class="pressable w-full py-2 rounded-xl bg-[#84cc16]/15 border border-[#84cc16]/40 text-[11px] font-bold text-[#a3e635]"
             >
               Скопировать номер карты
             </button>
 
             <div class="pt-1 border-t border-white/10">
               <label for="receiptInput" class="block text-xs font-extrabold text-white mb-1.5">Прикрепите чек об оплате *</label>
-              <label class="pressable flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#12181b] border border-dashed border-[#10b981]/50 text-xs text-slate-300 cursor-pointer">
+              <label class="pressable flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#151918] border border-dashed border-[#84cc16]/55 text-xs text-slate-300 cursor-pointer">
                 <span id="receiptFileName" class="truncate">Нажмите, чтобы выбрать фото/скриншот</span>
-                <span class="shrink-0 px-2 py-0.5 rounded-lg bg-[#10b981]/20 text-[#34d399] font-bold text-[10px]">Файл</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-lg bg-[#84cc16]/20 text-[#a3e635] font-bold text-[10px]">Файл</span>
                 <input id="receiptInput" type="file" accept="image/*" class="hidden" onchange="onReceiptSelected(event)" />
               </label>
               <p id="receiptError" class="text-[11px] font-semibold text-rose-400 mt-1 hidden"></p>
@@ -355,7 +352,7 @@
               id="submitOrderBtn"
               type="button"
               onclick="submitOrder()"
-              class="pressable w-full py-3 rounded-2xl bg-[#10b981] text-[#05110c] font-black text-sm shadow-lg shadow-[#10b981]/25"
+              class="pressable w-full py-3 rounded-2xl bg-[#84cc16] text-[#091202] font-black text-sm shadow-lg shadow-[#84cc16]/25"
             >
               Отправить заказ с чеком
             </button>
@@ -363,22 +360,41 @@
         </div>
 
         <div id="checkoutSuccessView" class="hidden p-5 overflow-y-auto space-y-4 text-center">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-[#10b981]/20 border border-[#10b981]/40 flex items-center justify-center text-2xl">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-[#84cc16]/20 border border-[#84cc16]/45 flex items-center justify-center text-2xl">
             ✅
           </div>
           <div>
             <h4 class="text-lg font-black text-white">Заказ отправлен на проверку!</h4>
             <p class="text-xs text-slate-300 mt-1">Мы получили вашу заявку и чек. Выдача займёт 5–15 минут после проверки оплаты.</p>
           </div>
-          <div id="successOrderSummary" class="text-left rounded-2xl bg-[#0b0f10] border border-white/10 p-3.5 text-xs space-y-1.5 text-slate-200"></div>
+          <div id="successOrderSummary" class="text-left rounded-2xl bg-[#0c0f0e] border border-white/10 p-3.5 text-xs space-y-1.5 text-slate-200"></div>
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <button onclick="copyLastOrderDetails()" class="pressable py-2.5 rounded-xl bg-white/10 text-white font-bold text-xs">
               Копировать заказ
             </button>
-            <button onclick="closeSheet('categorySheet')" class="pressable py-2.5 rounded-xl bg-[#10b981] text-[#05110c] font-extrabold text-xs">
+            <button onclick="closeSheet('categorySheet')" class="pressable py-2.5 rounded-xl bg-[#84cc16] text-[#091202] font-extrabold text-xs">
               Готово
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ШТОРКА: ИСТОРИИ / ИНФО ==================== -->
+    <div id="infoSheet" class="sheet-backdrop fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClick(event, 'infoSheet')">
+      <div class="sheet-panel w-full max-w-[480px] bg-[#151918] rounded-t-3xl border-t border-white/10 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="infoSheetTitle" class="text-base font-black text-white">Информация</h3>
+          <button onclick="closeSheet('infoSheet')" class="pressable w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <p id="infoSheetBody" class="text-xs text-slate-300 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeSheet('infoSheet'); switchTab('catalog');" class="pressable py-2.5 rounded-xl bg-white/10 text-white font-bold text-xs">
+            В каталог
+          </button>
+          <button onclick="closeSheet('infoSheet'); openSupport();" class="pressable py-2.5 rounded-xl bg-[#84cc16] text-[#091202] font-extrabold text-xs">
+            Написать в чат
+          </button>
         </div>
       </div>
     </div>
@@ -395,38 +411,42 @@
         cardNumber: '2200702182834429',
         recipient: 'Руслан Б'
       },
-      filePaths: {
-        hero: 'hero.jpg.JPEG',
-        pubg: 'pubg.jpg.JPEG',
-        roblox: 'roblox.jpg.JPEG',
-        appstore: 'appstore.jpg.JPEG',
-        googleplay: 'googleplay.jpg.JPEG',
-        playstation: 'playstation.jpg.JPEG'
-      },
-      banners: {
-        hero: 'hero.jpg.JPEG'
-      },
+      stories: [
+        {
+          id: 'pubg-id',
+          title: 'Как найти ID PUBG',
+          tag: 'ГАЙД',
+          image: 'pubg.jpg.JPEG',
+          body: 'Откройте профиль в PUBG MOBILE в левом верхнем углу — ваш числовой ID (обычно 9–12 цифр) находится под ником. Скопируйте его и вставьте в поле оформления заказа.'
+        },
+        {
+          id: 'speed',
+          title: 'Выдача за 5–15 мин',
+          tag: '24/7',
+          image: 'hero.jpg.JPEG',
+          body: 'После перевода по реквизитам прикрепите скриншот чека. Менеджер проверит оплату и отправит UC или подарочный код в течение 5–15 минут.'
+        },
+        {
+          id: 'cards',
+          title: 'Карты всех регионов',
+          tag: 'КОДЫ',
+          image: 'appstore.jpg.JPEG',
+          body: 'В наличии подарочные карты App Store, Roblox и PlayStation. Перед оплатой укажите нужный регион аккаунта или почту.'
+        }
+      ],
       categories: [
         {
           id: 'pubg',
-          name: 'PUBG MOBILE (UC)',
+          name: 'PUBG Mobile',
           shortName: 'PUBG',
           subtitle: 'Пополнение по ID • 5–15 мин',
-          badge: 'ХИТ',
-          featured: true,
+          layout: 'right-tall',
           image: 'pubg.jpg.JPEG',
-          gradient: 'linear-gradient(135deg, #0d261f 0%, #0b0f10 65%, #122638 100%)',
-          accent: '#10b981',
           inputLabel: '2. Игровой ID *',
           inputPlaceholder: 'Например: 5123456789',
           inputHint: 'Введите числовой ID персонажа (от 6 до 14 цифр)',
           inputRequired: true,
           inputNumeric: true,
-          iconSvg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
-            <rect x="8" y="18" width="48" height="32" rx="8" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="2.5"/>
-            <path d="M22 34h20M32 24v20" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="32" cy="14" r="4" fill="#10b981"/>
-          </svg>`,
           packs: [
             { id: 'pubg-60', name: '60 UC', price: 102, priceLabel: '102 ₽' },
             { id: 'pubg-325', name: '325 UC', price: 490, priceLabel: '490 ₽' },
@@ -437,49 +457,17 @@
           ]
         },
         {
-          id: 'roblox',
-          name: 'Roblox',
-          shortName: 'Roblox',
-          subtitle: 'Robux и подарочные карты',
-          badge: 'ПОПУЛЯРНО',
-          featured: false,
-          image: 'roblox.jpg.JPEG',
-          gradient: 'linear-gradient(135deg, #132238 0%, #0b0f10 100%)',
-          accent: '#3b82f6',
-          inputLabel: '2. Никнейм Roblox или примечание',
-          inputPlaceholder: 'Необязательно',
-          inputHint: 'Можно оставить пустым — менеджер уточнит детали',
-          inputRequired: false,
-          inputNumeric: false,
-          iconSvg: `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
-            <rect x="16" y="16" width="32" height="32" rx="6" transform="rotate(-12 32 32)" fill="#3b82f6" fill-opacity="0.25" stroke="#60a5fa" stroke-width="2.5"/>
-            <rect x="27" y="27" width="10" height="10" rx="2" transform="rotate(-12 32 32)" fill="#93c5fd"/>
-          </svg>`,
-          packs: [
-            { id: 'rbx-10', name: '10$', price: 1100, priceLabel: '1 100 ₽' },
-            { id: 'rbx-25', name: '25$', price: 2450, priceLabel: '2 450 ₽' },
-            { id: 'rbx-100', name: '100$', price: 10000, priceLabel: '10 000 ₽' }
-          ]
-        },
-        {
           id: 'appstore',
           name: 'App Store',
           shortName: 'App Store',
           subtitle: 'Подарочные карты',
-          badge: '',
-          featured: false,
+          layout: 'left-stack',
           image: 'appstore.jpg.JPEG',
-          gradient: 'linear-gradient(135deg, #182742 0%, #0b0f10 100%)',
-          accent: '#60a5fa',
           inputLabel: '2. Регион аккаунта или email',
           inputPlaceholder: 'Например: USA / name@mail.com',
           inputHint: 'Укажите регион App Store для подбора нужного кода',
           inputRequired: false,
           inputNumeric: false,
-          iconSvg: `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
-            <rect x="12" y="18" width="40" height="28" rx="7" fill="#60a5fa" fill-opacity="0.2" stroke="#93c5fd" stroke-width="2.5"/>
-            <path d="M26 39l6-14 6 14M28.5 34h7" stroke="#dbeafe" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>`,
           packs: [
             { id: 'as-10', name: '10$', price: 1100, priceLabel: '1 100 ₽' },
             { id: 'as-25', name: '25$', price: 2700, priceLabel: '2 700 ₽' },
@@ -492,19 +480,13 @@
           name: 'Google Play',
           shortName: 'Google Play',
           subtitle: 'Карты и баланс',
-          badge: '',
-          featured: false,
+          layout: 'left-stack',
           image: 'googleplay.jpg.JPEG',
-          gradient: 'linear-gradient(135deg, #0f2922 0%, #0b0f10 100%)',
-          accent: '#10b981',
           inputLabel: '2. Регион аккаунта или email',
           inputPlaceholder: 'Например: USA / name@gmail.com',
           inputHint: 'Укажите регион Google Play для корректной активации',
           inputRequired: false,
           inputNumeric: false,
-          iconSvg: `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
-            <path d="M20 14l28 18-28 18V14z" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round"/>
-          </svg>`,
           packs: [
             { id: 'gp-10', name: 'Google Play $10', price: 990, priceLabel: '990 ₽' },
             { id: 'gp-25', name: 'Google Play $25', price: 2450, priceLabel: '2 450 ₽' },
@@ -512,24 +494,35 @@
           ]
         },
         {
+          id: 'roblox',
+          name: 'Roblox',
+          shortName: 'Roblox',
+          subtitle: 'Robux и подарочные карты',
+          layout: 'bottom',
+          image: 'roblox.jpg.JPEG',
+          inputLabel: '2. Никнейм Roblox или примечание',
+          inputPlaceholder: 'Необязательно',
+          inputHint: 'Можно оставить пустым — менеджер уточнит детали',
+          inputRequired: false,
+          inputNumeric: false,
+          packs: [
+            { id: 'rbx-10', name: '10$', price: 1100, priceLabel: '1 100 ₽' },
+            { id: 'rbx-25', name: '25$', price: 2450, priceLabel: '2 450 ₽' },
+            { id: 'rbx-100', name: '100$', price: 10000, priceLabel: '10 000 ₽' }
+          ]
+        },
+        {
           id: 'playstation',
           name: 'PlayStation',
           shortName: 'PlayStation',
           subtitle: 'Карты пополнения',
-          badge: '',
-          featured: false,
+          layout: 'bottom',
           image: 'playstation.jpg.JPEG',
-          gradient: 'linear-gradient(135deg, #162347 0%, #0b0f10 100%)',
-          accent: '#60a5fa',
           inputLabel: '2. Регион PSN или email',
           inputPlaceholder: 'Например: USA / TR / name@mail.com',
           inputHint: 'Укажите регион аккаунта PlayStation Store',
           inputRequired: false,
           inputNumeric: false,
-          iconSvg: `<svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
-            <rect x="10" y="18" width="44" height="28" rx="7" fill="#3b82f6" fill-opacity="0.22" stroke="#93c5fd" stroke-width="2.5"/>
-            <path d="M24 32h16M32 24v16" stroke="#dbeafe" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>`,
           packs: [
             { id: 'ps-25', name: '25$', price: 2450, priceLabel: '2 450 ₽' },
             { id: 'ps-50', name: '50$', price: 5150, priceLabel: '5 150 ₽' },
@@ -614,11 +607,11 @@
       const errEl = document.getElementById('receiptError');
       if (file) {
         nameEl.textContent = file.name;
-        nameEl.classList.add('text-[#34d399]', 'font-semibold');
+        nameEl.classList.add('text-[#a3e635]', 'font-semibold');
         errEl.classList.add('hidden');
       } else {
         nameEl.textContent = 'Нажмите, чтобы выбрать фото/скриншот';
-        nameEl.classList.remove('text-[#34d399]', 'font-semibold');
+        nameEl.classList.remove('text-[#a3e635]', 'font-semibold');
       }
     }
 
@@ -638,7 +631,7 @@
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tabName;
-        btn.classList.toggle('text-[#10b981]', isActive);
+        btn.classList.toggle('text-[#84cc16]', isActive);
         btn.classList.toggle('text-slate-400', !isActive);
       });
 
@@ -658,50 +651,83 @@
       }
     }
 
-    function renderHomeCategories() {
-      const container = document.getElementById('categoryGrid');
-      const featured = STORE_CONFIG.categories.filter(c => c.featured);
-      const regular = STORE_CONFIG.categories.filter(c => !c.featured);
+    function openStory(storyId) {
+      haptic();
+      const story = STORE_CONFIG.stories.find(s => s.id === storyId);
+      if (!story) return;
+      document.getElementById('infoSheetTitle').textContent = story.title;
+      document.getElementById('infoSheetBody').textContent = story.body;
+      document.getElementById('infoSheet').classList.add('active');
+    }
 
-      let html = '';
-      featured.forEach(cat => {
-        html += `
-          <div onclick="openCategory('${cat.id}')" class="pressable relative overflow-hidden rounded-3xl border border-white/10 p-4 min-h-[154px] flex items-center justify-between" style="background:${cat.gradient}">
-            ${cat.image ? `<img src="${cat.image}" alt="${cat.name}" class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none" />` : ''}
-            <div class="absolute inset-0 bg-gradient-to-r from-[#0b0f10]/85 via-[#0b0f10]/45 to-transparent pointer-events-none"></div>
-            <div class="relative z-10 pr-2">
-              ${cat.badge ? `<span class="inline-block px-2 py-0.5 rounded-md bg-[#10b981] text-[#05110c] text-[10px] font-black uppercase mb-2">${cat.badge}</span>` : ''}
-              <h3 class="text-lg font-black text-white leading-tight">${cat.name}</h3>
-              <p class="text-[11px] text-slate-200 mt-1">${cat.subtitle}</p>
-              <div class="inline-flex items-center gap-1.5 mt-3 text-[11px] font-bold text-[#34d399]">
-                Выбрать номинал →
-              </div>
-            </div>
-            <div class="relative z-10 shrink-0">${cat.iconSvg}</div>
+    function openInfoSheet(type) {
+      haptic();
+      if (type === 'delivery') {
+        document.getElementById('infoSheetTitle').textContent = 'Как проходит оплата';
+        document.getElementById('infoSheetBody').textContent =
+          'Выберите товар и номинал, скопируйте реквизиты Т-Банк / СБП, переведите сумму и прикрепите скриншот чека. Заявка сразу придёт в Telegram для выдачи за 5–15 минут.';
+        document.getElementById('infoSheet').classList.add('active');
+      }
+    }
+
+    function renderStories() {
+      const row = document.getElementById('storiesRow');
+      row.innerHTML = STORE_CONFIG.stories.map(st => `
+        <button
+          type="button"
+          onclick="openStory('${st.id}')"
+          class="pressable story-ring relative shrink-0 w-[138px] h-[94px] rounded-2xl overflow-hidden bg-[#151918] text-left"
+        >
+          <img src="${st.image}" alt="${st.title}" class="w-full h-full object-cover opacity-80" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent"></div>
+          <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#84cc16] text-[#091202] text-[9px] font-black uppercase">
+            ${st.tag}
+          </span>
+          <div class="absolute bottom-2 left-2.5 right-2.5 text-[11px] font-extrabold text-white leading-tight drop-shadow">
+            ${st.title}
           </div>
-        `;
-      });
+        </button>
+      `).join('');
+    }
 
-      html += `<div class="grid grid-cols-2 gap-3">`;
-      regular.forEach(cat => {
-        html += `
-          <div onclick="openCategory('${cat.id}')" class="pressable relative overflow-hidden rounded-2xl border border-white/10 p-3.5 min-h-[152px] flex flex-col justify-between" style="background:${cat.gradient}">
-            ${cat.image ? `<img src="${cat.image}" alt="${cat.name}" class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none" />` : ''}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f10]/90 via-[#0b0f10]/35 to-transparent pointer-events-none"></div>
-            <div class="relative z-10 flex items-start justify-between">
-              ${cat.iconSvg}
-              ${cat.badge ? `<span class="px-1.5 py-0.5 rounded bg-black/50 backdrop-blur-sm text-[9px] font-bold text-white">${cat.badge}</span>` : ''}
-            </div>
-            <div class="relative z-10 mt-3">
-              <h3 class="text-sm font-extrabold text-white leading-tight">${cat.name}</h3>
-              <p class="text-[10px] text-slate-200 mt-0.5 leading-snug">${cat.subtitle}</p>
-            </div>
+    function renderHomeBento() {
+      const leftStack = STORE_CONFIG.categories.filter(c => c.layout === 'left-stack');
+      const rightTall = STORE_CONFIG.categories.find(c => c.layout === 'right-tall');
+      const bottomCats = STORE_CONFIG.categories.filter(c => c.layout === 'bottom');
+
+      const bentoGrid = document.getElementById('bentoGrid');
+      const leftHtml = leftStack.map(cat => `
+        <div onclick="openCategory('${cat.id}')" class="pressable bento-card flex flex-col">
+          <div class="relative h-[126px] w-full bg-[#0d1211]">
+            <img src="${cat.image}" alt="${cat.name}" class="w-full h-full object-cover" />
           </div>
-        `;
-      });
-      html += `</div>`;
+          <div class="py-2 px-2.5 text-center text-xs font-extrabold text-white truncate">${cat.name}</div>
+        </div>
+      `).join('');
 
-      container.innerHTML = html;
+      const rightHtml = rightTall ? `
+        <div onclick="openCategory('${rightTall.id}')" class="pressable bento-card featured-ring flex flex-col h-full">
+          <div class="relative flex-1 min-h-[268px] w-full bg-[#0d1211]">
+            <img src="${rightTall.image}" alt="${rightTall.name}" class="w-full h-full object-cover" />
+          </div>
+          <div class="py-2.5 px-2.5 text-center text-xs font-extrabold text-white truncate">${rightTall.name}</div>
+        </div>
+      ` : '';
+
+      bentoGrid.innerHTML = `
+        <div class="flex flex-col gap-3">${leftHtml}</div>
+        ${rightHtml}
+      `;
+
+      const bottomGrid = document.getElementById('bottomGrid');
+      bottomGrid.innerHTML = bottomCats.map(cat => `
+        <div onclick="openCategory('${cat.id}')" class="pressable bento-card flex flex-col">
+          <div class="relative h-[124px] w-full bg-[#0d1211]">
+            <img src="${cat.image}" alt="${cat.name}" class="w-full h-full object-cover" />
+          </div>
+          <div class="py-2 px-2.5 text-center text-xs font-extrabold text-white truncate">${cat.name}</div>
+        </div>
+      `).join('');
     }
 
     function renderCatalogFilters() {
@@ -712,7 +738,7 @@
         return `
           <button
             onclick="setCatalogFilter('${item.id}')"
-            class="pressable shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold border ${active ? 'bg-[#10b981] text-[#05110c] border-[#10b981]' : 'bg-[#12181b] text-slate-300 border-white/10'}"
+            class="pressable shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold border ${active ? 'bg-[#84cc16] text-[#091202] border-[#84cc16]' : 'bg-[#151918] text-slate-300 border-white/10'}"
           >
             ${item.label}
           </button>
@@ -746,31 +772,27 @@
 
       if (!rows.length) {
         listEl.innerHTML = `
-          <div class="rounded-2xl bg-[#12181b] border border-white/10 p-6 text-center text-xs text-slate-400">
+          <div class="rounded-2xl bg-[#151918] border border-white/10 p-6 text-center text-xs text-slate-400">
             По вашему запросу ничего не найдено.
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = rows.map(({ cat, pack }) => {
-        return `
-          <div onclick="openCategory('${cat.id}', '${pack.id}')" class="pressable rounded-2xl bg-[#12181b] border border-white/10 hover:border-[#10b981]/40 p-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-[#34d399]">${cat.shortName}</div>
-              <div class="text-sm font-extrabold text-white truncate">${pack.name}</div>
-            </div>
-            <div class="shrink-0 flex items-center gap-2.5">
-              <div class="text-right">
-                <div class="text-sm font-black text-white">${formatRub(pack.price)}</div>
-              </div>
-              <span class="px-2.5 py-1.5 rounded-xl bg-[#10b981]/15 border border-[#10b981]/30 text-[11px] font-bold text-[#34d399]">
-                Купить
-              </span>
-            </div>
+      listEl.innerHTML = rows.map(({ cat, pack }) => `
+        <div onclick="openCategory('${cat.id}', '${pack.id}')" class="pressable rounded-2xl bg-[#151918] border border-white/10 hover:border-[#84cc16]/45 p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#a3e635]">${cat.shortName}</div>
+            <div class="text-sm font-extrabold text-white truncate">${pack.name}</div>
           </div>
-        `;
-      }).join('');
+          <div class="shrink-0 flex items-center gap-2.5">
+            <div class="text-sm font-black text-white">${formatRub(pack.price)}</div>
+            <span class="px-2.5 py-1.5 rounded-xl bg-[#84cc16]/15 border border-[#84cc16]/35 text-[11px] font-bold text-[#a3e635]">
+              Купить
+            </span>
+          </div>
+        </div>
+      `).join('');
     }
 
     function openCategory(catId, preselectedPackId) {
@@ -795,7 +817,7 @@
       receiptInput.value = '';
       const fileNameEl = document.getElementById('receiptFileName');
       fileNameEl.textContent = 'Нажмите, чтобы выбрать фото/скриншот';
-      fileNameEl.classList.remove('text-[#34d399]', 'font-semibold');
+      fileNameEl.classList.remove('text-[#a3e635]', 'font-semibold');
       document.getElementById('receiptError').classList.add('hidden');
 
       fillPaymentDetails();
@@ -816,12 +838,10 @@
           <button
             type="button"
             onclick="selectSheetPack('${pack.id}')"
-            class="pressable text-left rounded-2xl p-3 border ${isSelected ? 'bg-[#10b981]/15 border-[#10b981] shadow-inner' : 'bg-[#0b0f10] border-white/10'}"
+            class="pressable text-left rounded-2xl p-3 border ${isSelected ? 'bg-[#84cc16]/15 border-[#84cc16]' : 'bg-[#0c0f0e] border-white/10'}"
           >
             <div class="text-xs font-extrabold text-white">${pack.name}</div>
-            <div class="mt-1 flex items-baseline gap-1.5">
-              <span class="text-sm font-black ${isSelected ? 'text-[#34d399]' : 'text-slate-200'}">${formatRub(pack.price)}</span>
-            </div>
+            <div class="mt-1 text-sm font-black ${isSelected ? 'text-[#a3e635]' : 'text-slate-200'}">${formatRub(pack.price)}</div>
           </button>
         `;
       }).join('');
@@ -940,7 +960,7 @@
         renderProfile();
 
         document.getElementById('successOrderSummary').innerHTML = `
-          <div class="flex justify-between"><span class="text-slate-400">Номер заказа:</span><span class="font-mono font-bold text-[#34d399]">#${order.id}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Номер заказа:</span><span class="font-mono font-bold text-[#a3e635]">#${order.id}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Товар:</span><span class="font-bold text-white">${order.packName}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Данные:</span><span class="font-bold text-white">${order.customerInput}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Сумма:</span><span class="font-black text-white">${formatRub(order.total)}</span></div>
@@ -977,14 +997,14 @@
       const list = document.getElementById('profileOrdersList');
 
       if (!state.orders.length) {
-        list.innerHTML = `<div class="rounded-2xl bg-[#12181b] border border-white/10 p-5 text-center text-xs text-slate-400">Заказов пока нет</div>`;
+        list.innerHTML = `<div class="rounded-2xl bg-[#151918] border border-white/10 p-5 text-center text-xs text-slate-400">Заказов пока нет</div>`;
         return;
       }
 
       list.innerHTML = state.orders.map(o => `
-        <div class="rounded-2xl bg-[#12181b] border border-white/10 p-3.5 space-y-1.5">
+        <div class="rounded-2xl bg-[#151918] border border-white/10 p-3.5 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-xs font-bold text-[#34d399]">#${o.id}</span>
+            <span class="font-mono text-xs font-bold text-[#a3e635]">#${o.id}</span>
             <span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">${o.status}</span>
           </div>
           <div class="text-sm font-extrabold text-white">${o.packName} <span class="text-xs font-medium text-slate-400">• ${o.categoryName}</span></div>
@@ -994,12 +1014,6 @@
           </div>
         </div>
       `).join('');
-    }
-
-    function applyCustomBanners() {
-      if (STORE_CONFIG.banners.hero) {
-        document.getElementById('heroImg').src = STORE_CONFIG.banners.hero;
-      }
     }
 
     function closeSheet(id) {
@@ -1019,9 +1033,9 @@
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
       }
-      applyCustomBanners();
       fillPaymentDetails();
-      renderHomeCategories();
+      renderStories();
+      renderHomeBento();
       renderCatalogList();
       renderProfile();
     });
