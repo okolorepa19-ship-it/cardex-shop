@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CARDEX — Цифровые товары (Demo Mini App)</title>
+  <title>CARDEX — Цифровые товары</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,6 +73,10 @@
     .pressable:active {
       transform: scale(0.97);
     }
+    .pressable:disabled {
+      opacity: 0.6;
+      pointer-events: none;
+    }
 
     .tab-view {
       display: none;
@@ -86,7 +91,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Toast */
     .toast {
       transform: translate(-50%, -90px);
       opacity: 0;
@@ -98,7 +102,6 @@
       opacity: 1;
     }
 
-    /* Bottom Sheet Modal */
     .sheet-backdrop {
       opacity: 0;
       pointer-events: none;
@@ -116,7 +119,6 @@
       transform: translateY(0);
     }
 
-    /* Hide scrollbar nicely */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -128,16 +130,13 @@
 </head>
 <body>
 
-  <!-- Основной контейнер приложения -->
   <div class="app-shell">
 
-    <!-- Toast-уведомление -->
     <div id="toast" class="toast fixed top-4 left-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-[#12181b] border border-[#10b981]/40 text-xs font-semibold text-white shadow-2xl flex items-center gap-2 whitespace-nowrap max-w-[92vw]">
       <span class="w-2 h-2 rounded-full bg-[#10b981] shrink-0"></span>
       <span id="toastText" class="truncate">Скопировано</span>
     </div>
 
-    <!-- Верхняя шапка -->
     <header class="sticky top-0 z-30 glass-nav border-b border-white/5 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10b981] to-[#3b82f6] p-[1.5px] shadow-lg shadow-[#10b981]/20">
@@ -167,13 +166,10 @@
       </div>
     </header>
 
-    <!-- Контейнер вкладок -->
     <main class="px-4 pt-4">
 
       <!-- ==================== ВКЛАДКА: ГЛАВНАЯ ==================== -->
       <section id="tab-home" class="tab-view active space-y-4">
-
-        <!-- Главный Hero-баннер -->
         <div id="heroBanner" class="hero-glow relative overflow-hidden rounded-3xl border border-white/10 p-5 min-h-[192px] flex flex-col justify-between">
           <img id="heroImg" alt="CARDEX Banner" class="absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none" />
           <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f10]/90 via-[#0b0f10]/45 to-transparent pointer-events-none"></div>
@@ -188,7 +184,6 @@
               Ручная выдача за 5–15 минут • Гарантия • Поддержка
             </p>
           </div>
-
           <div class="relative z-10 flex items-center gap-2 mt-4">
             <button onclick="switchTab('catalog')" class="pressable px-4 py-2 rounded-xl bg-[#10b981] text-[#05110c] font-bold text-xs shadow-lg shadow-[#10b981]/25">
               Открыть каталог
@@ -197,7 +192,6 @@
           </div>
         </div>
 
-        <!-- Промо-полоса -->
         <div class="promo-glow relative overflow-hidden rounded-2xl border border-[#10b981]/30 px-3.5 py-3 min-h-[78px] flex items-center justify-between gap-3">
           <img id="promoImg" alt="Promo" class="absolute inset-0 w-full h-full object-cover opacity-85 pointer-events-none" />
           <div class="absolute inset-0 bg-[#0b0f10]/55 pointer-events-none"></div>
@@ -215,13 +209,11 @@
           </button>
         </div>
 
-        <!-- Заголовок сетки категорий -->
         <div class="flex items-center justify-between pt-1">
           <h2 class="text-sm font-extrabold tracking-wide text-white">Категории</h2>
           <button onclick="switchTab('catalog')" class="pressable text-[11px] font-semibold text-[#10b981]">Все позиции →</button>
         </div>
 
-        <!-- Сетка категорий (генерируется через JS из STORE_CONFIG) -->
         <div id="categoryGrid" class="space-y-3"></div>
       </section>
 
@@ -232,8 +224,6 @@
             <h2 class="text-lg font-black text-white">Каталог товаров</h2>
             <span id="catalogCount" class="text-[11px] text-slate-400 font-medium"></span>
           </div>
-
-          <!-- Поиск -->
           <div class="relative">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
@@ -246,37 +236,31 @@
               class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#12181b] border border-white/10 focus:border-[#10b981]/60 focus:outline-none text-xs text-white placeholder-slate-500"
             />
           </div>
-
-          <!-- Фильтры категорий -->
           <div id="catalogFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
-
-        <!-- Список товаров -->
         <div id="catalogList" class="space-y-2.5"></div>
       </section>
 
       <!-- ==================== ВКЛАДКА: ПРОФИЛЬ ==================== -->
       <section id="tab-profile" class="tab-view space-y-4">
-        <!-- Карточка пользователя -->
         <div class="rounded-3xl bg-[#12181b] border border-white/10 p-4 flex items-center gap-3.5">
           <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#10b981] to-[#3b82f6] p-[2px] shrink-0">
             <div class="w-full h-full rounded-[14px] bg-[#0b0f10] flex items-center justify-center font-black text-lg text-white">
-              БР
+              CX
             </div>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-base font-black text-white leading-tight">Руслан</div>
-            <div class="text-xs text-slate-400 font-medium">@cardex_demo • ID: 849201</div>
+            <div id="profileName" class="text-base font-black text-white leading-tight">Покупатель</div>
+            <div id="profileMeta" class="text-xs text-slate-400 font-medium">Telegram Mini App</div>
             <div id="profilePromoBadge" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-slate-300">
               Промокод не применён
             </div>
           </div>
         </div>
 
-        <!-- Статистика -->
         <div class="grid grid-cols-2 gap-3">
           <div class="rounded-2xl bg-[#12181b] border border-white/10 p-3.5">
-            <div class="text-[11px] text-slate-400 font-medium">Заказов в демо</div>
+            <div class="text-[11px] text-slate-400 font-medium">Заказов</div>
             <div id="profileOrdersCount" class="text-2xl font-black text-white mt-0.5">0</div>
           </div>
           <div class="rounded-2xl bg-[#12181b] border border-white/10 p-3.5">
@@ -285,11 +269,10 @@
           </div>
         </div>
 
-        <!-- История заказов -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-white">История заказов</h3>
-            <span class="text-[10px] text-slate-400">Локальное демо</span>
+            <span class="text-[10px] text-slate-400">В текущей сессии</span>
           </div>
           <div id="profileOrdersList" class="space-y-2.5"></div>
         </div>
@@ -297,7 +280,6 @@
 
     </main>
 
-    <!-- Нижняя панель навигации -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 glass-nav border-t border-white/10 px-3 py-2 flex items-center justify-around">
       <button data-tab="home" onclick="switchTab('home')" class="nav-btn pressable flex-1 py-1.5 rounded-xl flex flex-col items-center gap-1 text-[#10b981]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -323,7 +305,7 @@
 
     <!-- ==================== ШТОРКА: ВЫБОР НОМИНАЛА И ОФОРМЛЕНИЕ ==================== -->
     <div id="categorySheet" class="sheet-backdrop fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClick(event, 'categorySheet')">
-      <div class="sheet-panel w-full max-w-[480px] bg-[#12181b] rounded-t-3xl border-t border-white/10 max-h-[90vh] flex flex-col">
+      <div class="sheet-panel w-full max-w-[480px] bg-[#12181b] rounded-t-3xl border-t border-white/10 max-h-[92vh] flex flex-col">
         <div class="flex justify-center pt-3 pb-1 shrink-0">
           <div class="w-10 h-1 rounded-full bg-white/20"></div>
         </div>
@@ -335,7 +317,6 @@
           <button onclick="closeSheet('categorySheet')" class="pressable w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
         </div>
 
-        <!-- Тело формы заказа -->
         <div id="checkoutFormView" class="p-4 overflow-y-auto space-y-4">
           <div>
             <div class="flex items-center justify-between mb-2">
@@ -345,9 +326,8 @@
             <div id="sheetPacksGrid" class="grid grid-cols-2 gap-2.5"></div>
           </div>
 
-          <!-- Поле ввода ID / региона -->
           <div>
-            <label id="sheetInputLabel" class="block text-xs font-extrabold text-white mb-1.5">Игровой ID *</label>
+            <label id="sheetInputLabel" class="block text-xs font-extrabold text-white mb-1.5">2. Игровой ID *</label>
             <input
               id="sheetCustomerInput"
               type="text"
@@ -358,50 +338,70 @@
             <p id="sheetInputError" class="text-[11px] font-semibold text-rose-400 mt-1 hidden"></p>
           </div>
 
-          <!-- Превью ручной оплаты -->
-          <div class="rounded-2xl bg-[#0b0f10] border border-[#10b981]/25 p-3.5 space-y-2">
+          <!-- БЛОК ОПЛАТЫ И ЗАГРУЗКИ ЧЕКА -->
+          <div id="paymentBox" class="rounded-2xl bg-[#0b0f10] border border-[#10b981]/30 p-3.5 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-[#34d399]">💳 Реквизиты для перевода</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-md bg-white/5 text-slate-300 font-semibold">Вручную</span>
+              <span class="text-[11px] font-extrabold text-[#34d399]">3. Оплата и чек</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-md bg-white/5 text-slate-300 font-semibold">Перевод</span>
             </div>
-            <div class="text-xs text-slate-200 space-y-1">
+            <div class="text-xs text-slate-200 space-y-1.5">
               <div class="flex justify-between">
                 <span class="text-slate-400">Банк:</span>
-                <span class="font-bold text-white">Т-Банк</span>
+                <span id="payBank" class="font-bold text-white">Т-Банк / СБП</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-400">Получатель:</span>
-                <span class="font-bold text-white">Беляев Руслан</span>
+                <span id="payRecipient" class="font-bold text-white">Руслан Б</span>
               </div>
-              <div class="flex items-center justify-between gap-2 pt-1">
-                <span class="text-slate-400">Карта / СБП:</span>
-                <button type="button" onclick="copyText('2200 7009 0000 0000 (демо)', 'Реквизиты скопированы')" class="pressable px-2 py-0.5 rounded-lg bg-[#10b981]/15 border border-[#10b981]/30 text-[11px] font-mono font-bold text-[#34d399]">
-                  Копировать демо
-                </button>
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-slate-400">Карта:</span>
+                <span id="payCard" class="font-mono font-bold text-white tracking-wider">2200702182834429</span>
               </div>
+            </div>
+
+            <button
+              type="button"
+              id="copyRequisitesBtn"
+              onclick="copyRequisites()"
+              class="pressable w-full py-2 rounded-xl bg-[#10b981]/15 border border-[#10b981]/35 text-[11px] font-bold text-[#34d399]"
+            >
+              Скопировать номер карты
+            </button>
+
+            <div class="pt-1 border-t border-white/10">
+              <label for="receiptInput" class="block text-xs font-extrabold text-white mb-1.5">Прикрепите чек об оплате *</label>
+              <label class="pressable flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#12181b] border border-dashed border-[#10b981]/50 text-xs text-slate-300 cursor-pointer">
+                <span id="receiptFileName" class="truncate">Нажмите, чтобы выбрать фото/скриншот</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-lg bg-[#10b981]/20 text-[#34d399] font-bold text-[10px]">Файл</span>
+                <input id="receiptInput" type="file" accept="image/*" class="hidden" onchange="onReceiptSelected(event)" />
+              </label>
+              <p id="receiptError" class="text-[11px] font-semibold text-rose-400 mt-1 hidden"></p>
             </div>
           </div>
 
-          <!-- Итого и кнопка -->
           <div class="pt-1 space-y-2.5">
             <div class="flex items-center justify-between px-1">
               <span class="text-xs text-slate-400 font-medium">Итого к оплате:</span>
               <span id="sheetTotalPrice" class="text-lg font-black text-white">0 ₽</span>
             </div>
-            <button onclick="submitOrder()" class="pressable w-full py-3 rounded-2xl bg-[#10b981] text-[#05110c] font-black text-sm shadow-lg shadow-[#10b981]/25">
-              Оформить заказ
+            <button
+              id="submitOrderBtn"
+              type="button"
+              onclick="submitOrder()"
+              class="pressable w-full py-3 rounded-2xl bg-[#10b981] text-[#05110c] font-black text-sm shadow-lg shadow-[#10b981]/25"
+            >
+              Отправить заказ с чеком
             </button>
           </div>
         </div>
 
-        <!-- Экран успеха после оформления -->
         <div id="checkoutSuccessView" class="hidden p-5 overflow-y-auto space-y-4 text-center">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-[#10b981]/20 border border-[#10b981]/40 flex items-center justify-center text-2xl">
             ✅
           </div>
           <div>
-            <h4 class="text-lg font-black text-white">Заказ создан!</h4>
-            <p class="text-xs text-slate-300 mt-1">Переведите сумму по реквизитам Т-Банк (Беляев Руслан) и отправьте чек в поддержку.</p>
+            <h4 class="text-lg font-black text-white">Заказ отправлен на проверку!</h4>
+            <p class="text-xs text-slate-300 mt-1">Мы получили вашу заявку и чек. Выдача займёт 5–15 минут после проверки оплаты.</p>
           </div>
           <div id="successOrderSummary" class="text-left rounded-2xl bg-[#0b0f10] border border-white/10 p-3.5 text-xs space-y-1.5 text-slate-200"></div>
           <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -434,17 +434,7 @@
     </div>
 
   </div>
-<div id="paymentBox" class="payment-box">
-  <div><strong>Способ:</strong> <span id="payBank"></span></div>
-  <div><strong>Реквизиты:</strong> <span id="payCard"></span></div>
-  <div><strong>Получатель:</strong> <span id="payRecipient"></span></div>
-  <button type="button" id="copyRequisitesBtn">Скопировать реквизиты</button>
 
-  <label for="receiptInput">Скриншот или фото чека</label>
-  <input type="file" id="receiptInput" accept="image/*" required />
-  <button type="button" id="submitOrderBtn">Отправить заказ</button>
-</div>
-  <!-- ==================== СКРИПТ И КОНФИГУРАЦИЯ МАГАЗИНА ==================== -->
   <script>
     function svgToDataUri(svg) {
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.trim());
@@ -573,13 +563,13 @@
       brandName: 'CARDEX',
       supportUsername: 'cardex_support25',
       promoCode: 'START',
-      promoDiscount: 0.05, // 5%
-        workerUrl: 'https://cardex-orders.okolorepa19.workers.dev',
-  paymentDetails: {
-    bank: 'Т-Банк / СБП',
-    cardNumber: '2200702182834429',
-    recipient: 'Руслан Б'
-  },
+      promoDiscount: 0.05,
+      workerUrl: 'https://cardex-orders.okolorepa19.workers.dev',
+      paymentDetails: {
+        bank: 'Т-Банк / СБП',
+        cardNumber: '2200702182834429',
+        recipient: 'Руслан Б'
+      },
       filePaths: {
         hero: 'assets/hero-cardex.jpg',
         promo: 'assets/promo-first-order.jpg',
@@ -604,7 +594,7 @@
           image: ARTWORK_MOCKUPS.pubg,
           gradient: 'linear-gradient(135deg, #0d261f 0%, #0b0f10 65%, #122638 100%)',
           accent: '#10b981',
-          inputLabel: 'Игровой ID *',
+          inputLabel: '2. Игровой ID *',
           inputPlaceholder: 'Например: 5123456789',
           inputHint: 'Введите числовой ID персонажа (от 6 до 14 цифр)',
           inputRequired: true,
@@ -633,7 +623,7 @@
           image: ARTWORK_MOCKUPS.roblox,
           gradient: 'linear-gradient(135deg, #132238 0%, #0b0f10 100%)',
           accent: '#3b82f6',
-          inputLabel: 'Никнейм Roblox или примечание',
+          inputLabel: '2. Никнейм Roblox или примечание',
           inputPlaceholder: 'Необязательно',
           inputHint: 'Можно оставить пустым — менеджер уточнит детали',
           inputRequired: false,
@@ -659,7 +649,7 @@
           image: ARTWORK_MOCKUPS.appstore,
           gradient: 'linear-gradient(135deg, #182742 0%, #0b0f10 100%)',
           accent: '#60a5fa',
-          inputLabel: 'Регион аккаунта или email',
+          inputLabel: '2. Регион аккаунта или email',
           inputPlaceholder: 'Например: USA / name@mail.com',
           inputHint: 'Укажите регион App Store для подбора нужного кода',
           inputRequired: false,
@@ -684,7 +674,7 @@
           image: ARTWORK_MOCKUPS.googleplay,
           gradient: 'linear-gradient(135deg, #0f2922 0%, #0b0f10 100%)',
           accent: '#10b981',
-          inputLabel: 'Регион аккаунта или email',
+          inputLabel: '2. Регион аккаунта или email',
           inputPlaceholder: 'Например: USA / name@gmail.com',
           inputHint: 'Укажите регион Google Play для корректной активации',
           inputRequired: false,
@@ -708,7 +698,7 @@
           image: ARTWORK_MOCKUPS.playstation,
           gradient: 'linear-gradient(135deg, #162347 0%, #0b0f10 100%)',
           accent: '#60a5fa',
-          inputLabel: 'Регион PSN или email',
+          inputLabel: '2. Регион PSN или email',
           inputPlaceholder: 'Например: USA / TR / name@mail.com',
           inputHint: 'Укажите регион аккаунта PlayStation Store',
           inputRequired: false,
@@ -726,24 +716,13 @@
       ]
     };
 
-    // Состояние приложения
     const state = {
       activeTab: 'home',
       catalogFilter: 'all',
       promoApplied: false,
       activeCategory: null,
       selectedPack: null,
-      orders: [
-        {
-          id: 'CX-1042',
-          categoryName: 'PUBG MOBILE (UC)',
-          packName: '60 UC',
-          customerInput: '5194827361',
-          total: 102,
-          date: 'Сегодня, 12:14',
-          status: 'Ожидает оплаты'
-        }
-      ],
+      orders: [],
       lastCreatedOrder: null
     };
 
@@ -775,6 +754,16 @@
     }
 
     function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg || 'Скопировано в буфер');
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -785,9 +774,41 @@
         document.execCommand('copy');
         showToast(successMsg || 'Скопировано в буфер');
       } catch (err) {
-        showToast('Не удалось скопировать');
+        showToast('Скопируйте вручную: ' + text);
       }
       document.body.removeChild(ta);
+    }
+
+    function copyRequisites() {
+      haptic();
+      const { cardNumber } = STORE_CONFIG.paymentDetails;
+      copyText(cardNumber, 'Номер карты скопирован');
+      const btn = document.getElementById('copyRequisitesBtn');
+      btn.textContent = 'Скопировано ✓';
+      setTimeout(() => {
+        btn.textContent = 'Скопировать номер карты';
+      }, 1600);
+    }
+
+    function onReceiptSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      const nameEl = document.getElementById('receiptFileName');
+      const errEl = document.getElementById('receiptError');
+      if (file) {
+        nameEl.textContent = file.name;
+        nameEl.classList.add('text-[#34d399]', 'font-semibold');
+        errEl.classList.add('hidden');
+      } else {
+        nameEl.textContent = 'Нажмите, чтобы выбрать фото/скриншот';
+        nameEl.classList.remove('text-[#34d399]', 'font-semibold');
+      }
+    }
+
+    function fillPaymentDetails() {
+      const { bank, cardNumber, recipient } = STORE_CONFIG.paymentDetails;
+      document.getElementById('payBank').textContent = bank;
+      document.getElementById('payCard').textContent = cardNumber;
+      document.getElementById('payRecipient').textContent = recipient;
     }
 
     function switchTab(tabName) {
@@ -826,7 +847,13 @@
 
     function openSupport() {
       haptic();
-      copyText('@' + STORE_CONFIG.supportUsername, 'Поддержка: @' + STORE_CONFIG.supportUsername + ' (скопировано)');
+      const username = STORE_CONFIG.supportUsername;
+      const tg = window.Telegram?.WebApp;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink('https://t.me/' + username);
+      } else {
+        copyText('@' + username, 'Поддержка: @' + username + ' (скопировано)');
+      }
     }
 
     function renderHomeCategories() {
@@ -964,6 +991,14 @@
       document.getElementById('sheetInputHint').textContent = cat.inputHint;
       document.getElementById('sheetInputError').classList.add('hidden');
 
+      const receiptInput = document.getElementById('receiptInput');
+      receiptInput.value = '';
+      const fileNameEl = document.getElementById('receiptFileName');
+      fileNameEl.textContent = 'Нажмите, чтобы выбрать фото/скриншот';
+      fileNameEl.classList.remove('text-[#34d399]', 'font-semibold');
+      document.getElementById('receiptError').classList.add('hidden');
+
+      fillPaymentDetails();
       document.getElementById('checkoutFormView').classList.remove('hidden');
       document.getElementById('checkoutSuccessView').classList.add('hidden');
       document.getElementById('sheetPromoNote').classList.toggle('hidden', !state.promoApplied);
@@ -1006,7 +1041,42 @@
       renderSheetPacks();
     }
 
-    function submitOrder() {
+    async function submitOrderWithReceipt({ orderId, itemTitle, itemPrice, playerId, comment, receiptFile }) {
+      const tg = window.Telegram?.WebApp;
+      const user = tg?.initDataUnsafe?.user;
+      const buyer = user?.username ? `@${user.username}` : (user?.first_name || 'Клиент');
+      const buyerId = user?.id ? String(user.id) : '';
+
+      const formData = new FormData();
+      formData.append('orderId', orderId);
+      formData.append('itemTitle', itemTitle);
+      formData.append('itemPrice', itemPrice);
+      formData.append('playerId', playerId);
+      formData.append('buyer', buyer);
+      formData.append('buyerId', buyerId);
+      formData.append('comment', comment || '');
+      formData.append('receipt', receiptFile);
+
+      const res = await fetch(STORE_CONFIG.workerUrl, {
+        method: 'POST',
+        body: formData
+      });
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (e) {
+        throw new Error('Сервер вернул некорректный ответ (статус ' + res.status + ')');
+      }
+
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Не удалось отправить заявку');
+      }
+
+      return true;
+    }
+
+    async function submitOrder() {
       haptic();
       const cat = state.activeCategory;
       const pack = state.selectedPack;
@@ -1014,6 +1084,8 @@
 
       const inputEl = document.getElementById('sheetCustomerInput');
       const errEl = document.getElementById('sheetInputError');
+      const receiptInput = document.getElementById('receiptInput');
+      const receiptErr = document.getElementById('receiptError');
       const val = inputEl.value.trim();
 
       if (cat.inputRequired) {
@@ -1030,32 +1102,64 @@
       }
       errEl.classList.add('hidden');
 
+      const receiptFile = receiptInput.files && receiptInput.files[0];
+      if (!receiptFile) {
+        receiptErr.textContent = 'Прикрепите скриншот или фото чека об оплате';
+        receiptErr.classList.remove('hidden');
+        return;
+      }
+      receiptErr.classList.add('hidden');
+
       const orderId = 'CX-' + Math.floor(1050 + Math.random() * 8900);
       const total = getDiscountedPrice(pack.price);
-      const order = {
-        id: orderId,
-        categoryName: cat.name,
-        packName: pack.name,
-        customerInput: val || 'Не указан',
-        total,
-        date: 'Только что',
-        status: 'Ожидает оплаты'
-      };
+      const submitBtn = document.getElementById('submitOrderBtn');
+      const originalText = submitBtn.textContent;
 
-      state.orders.unshift(order);
-      state.lastCreatedOrder = order;
-      renderProfile();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Отправка чека...';
 
-      document.getElementById('successOrderSummary').innerHTML = `
-        <div class="flex justify-between"><span class="text-slate-400">Номер заказа:</span><span class="font-mono font-bold text-[#34d399]">#${order.id}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Товар:</span><span class="font-bold text-white">${order.packName}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Данные:</span><span class="font-bold text-white">${order.customerInput}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Сумма:</span><span class="font-black text-white">${formatRub(order.total)}</span></div>
-      `;
+      try {
+        await submitOrderWithReceipt({
+          orderId,
+          itemTitle: `${cat.name} — ${pack.name}`,
+          itemPrice: formatRub(total),
+          playerId: val || 'Не указан',
+          comment: state.promoApplied ? `Промокод ${STORE_CONFIG.promoCode} (-5%)` : '',
+          receiptFile
+        });
 
-      document.getElementById('checkoutFormView').classList.add('hidden');
-      document.getElementById('checkoutSuccessView').classList.remove('hidden');
-      showToast('Демо-заказ #' + order.id + ' оформлен');
+        const order = {
+          id: orderId,
+          categoryName: cat.name,
+          packName: pack.name,
+          customerInput: val || 'Не указан',
+          total,
+          date: 'Только что',
+          status: 'На проверке'
+        };
+
+        state.orders.unshift(order);
+        state.lastCreatedOrder = order;
+        renderProfile();
+
+        document.getElementById('successOrderSummary').innerHTML = `
+          <div class="flex justify-between"><span class="text-slate-400">Номер заказа:</span><span class="font-mono font-bold text-[#34d399]">#${order.id}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Товар:</span><span class="font-bold text-white">${order.packName}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Данные:</span><span class="font-bold text-white">${order.customerInput}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Сумма:</span><span class="font-black text-white">${formatRub(order.total)}</span></div>
+        `;
+
+        document.getElementById('checkoutFormView').classList.add('hidden');
+        document.getElementById('checkoutSuccessView').classList.remove('hidden');
+        showToast('Заказ #' + order.id + ' отправлен!');
+      } catch (err) {
+        receiptErr.textContent = 'Ошибка отправки: ' + (err.message || 'попробуйте ещё раз');
+        receiptErr.classList.remove('hidden');
+        showToast('Ошибка при отправке заказа');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
     }
 
     function copyLastOrderDetails() {
@@ -1066,6 +1170,12 @@
     }
 
     function renderProfile() {
+      const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
+      if (user) {
+        document.getElementById('profileName').textContent = user.first_name || 'Покупатель';
+        document.getElementById('profileMeta').textContent = (user.username ? '@' + user.username + ' • ' : '') + 'ID: ' + user.id;
+      }
+
       const badge = document.getElementById('profilePromoBadge');
       if (state.promoApplied) {
         badge.className = 'mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#10b981]/20 border border-[#10b981]/40 text-[10px] font-bold text-[#34d399]';
@@ -1165,80 +1275,14 @@
         closeSheet(id);
       }
     }
-async function submitOrderWithReceipt({ itemTitle, itemPrice, playerId, comment, receiptFile }) {
-  const tg = window.Telegram?.WebApp;
-  const user = tg?.initDataUnsafe?.user;
-  const buyer = user?.username ? `@${user.username}` : (user?.first_name || "Клиент");
-  const buyerId = user?.id ? String(user.id) : "";
 
-  if (!receiptFile) {
-    alert("Пожалуйста, прикрепите скриншот или фото чека об оплате.");
-    return false;
-  }
-
-  const formData = new FormData();
-  formData.append("itemTitle", itemTitle);
-  formData.append("itemPrice", itemPrice);
-  formData.append("playerId", playerId);
-  formData.append("buyer", buyer);
-  formData.append("buyerId", buyerId);
-  formData.append("comment", comment || "");
-  formData.append("receipt", receiptFile);
-
-  const res = await fetch(STORE_CONFIG.workerUrl, {
-    method: "POST",
-    body: formData,
-  });
-
-  const data = await res.json();
-  if (!data.ok) {
-    alert("Не удалось отправить заявку: " + (data.error || "попробуйте ещё раз"));
-    return false;
-  }
-
-  return true;
-}
-    function initPaymentBox({ itemTitle, itemPrice }) {
-  const { bank, cardNumber, recipient } = STORE_CONFIG.paymentDetails || {};
-  document.getElementById("payBank").textContent = bank || "";
-  document.getElementById("payCard").textContent = cardNumber || "";
-  document.getElementById("payRecipient").textContent = recipient || "";
-
-  const copyBtn = document.getElementById("copyRequisitesBtn");
-  copyBtn.onclick = async () => {
-    const text = `${bank || ""}\n${cardNumber || ""}\n${recipient || ""}`.trim();
-    try {
-      await navigator.clipboard.writeText(text);
-      copyBtn.textContent = "Скопировано";
-      setTimeout(() => (copyBtn.textContent = "Скопировать реквизиты"), 1500);
-    } catch {
-      alert("Скопируйте вручную: " + text);
-    }
-  };
-
-  const submitBtn = document.getElementById("submitOrderBtn");
-  submitBtn.onclick = async () => {
-    const playerId = document.getElementById("playerIdInput")?.value?.trim() || "";
-    const comment = document.getElementById("commentInput")?.value?.trim() || "";
-    const receiptFile = document.getElementById("receiptInput")?.files?.[0];
-
-    submitBtn.disabled = true;
-    const ok = await submitOrderWithReceipt({
-      itemTitle,
-      itemPrice,
-      playerId,
-      comment,
-      receiptFile,
-    });
-    submitBtn.disabled = false;
-
-    if (ok) {
-      alert("Заявка отправлена!");
-    }
-  };
-}
     document.addEventListener('DOMContentLoaded', () => {
+      if (window.Telegram?.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      }
       applyCustomBanners();
+      fillPaymentDetails();
       renderHomeCategories();
       renderCatalogList();
       renderProfile();
